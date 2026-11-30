@@ -660,8 +660,8 @@ export function makeChart(canvas, config) {
           ...(legendCfg || {}),
         },
         tooltip: {
-          backgroundColor: 'rgba(10, 26, 39, .96)', borderColor: 'rgba(255, 255, 255, .14)', borderWidth: 1,
-          titleColor: '#FFFFFF', bodyColor: '#D7E1EA', footerColor: '#93A5B3',
+          backgroundColor: 'rgba(17, 17, 19, .96)', borderColor: 'rgba(255, 255, 255, .14)', borderWidth: 1,
+          titleColor: '#FFFFFF', bodyColor: '#E2E2E5', footerColor: '#A2A2A6',
           padding: { x: 12, y: 10 }, cornerRadius: 10, caretSize: 5, caretPadding: 8, boxPadding: 5, usePointStyle: true, animation: { duration: 140 },
           titleFont: { size: 12, weight: '700' }, bodyFont: { size: 12, weight: '500' }, titleMarginBottom: 6, bodySpacing: 4,
           callbacks: dona ? {
