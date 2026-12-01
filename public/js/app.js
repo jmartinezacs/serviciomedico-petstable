@@ -6,6 +6,7 @@ import {
   destroyCharts, APP_VERSION, TZ, navigate, avatarHTML, restyleCharts, push, emoji,
   BASE, EN_PORTAL, K_REMEMBER, K_THEME,
 } from './core.js';
+import { invitarAvisos } from './core.js';
 import dashboard from './modules/dashboard.js';
 import citas from './modules/citas.js';
 import { openCitaForm } from './modules/citas.js';
@@ -189,6 +190,8 @@ function montarPantallaCompleta() {
 }
 
 function startApp() {
+  // Invitación a activar las notificaciones (solo fuera del portal)
+  setTimeout(() => invitarAvisos().catch(() => {}), 2500);
   hideSplash();
   $('#login').classList.add('hidden');
   $('#app').classList.remove('hidden');

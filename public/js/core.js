@@ -1394,3 +1394,49 @@ export function registrarServiceWorker() {
   navigator.serviceWorker.getRegistration(BASE).then((r) => { if (r && r.scope === `${location.origin}${BASE}`) r.unregister(); }).catch(() => {});
   navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
 }
+
+// ---------- Invitación a activar las notificaciones (Pet's Table 2.14.0) ----------
+// Fuera del portal (que tiene su propia invitación), cada vez que la persona entra y este dispositivo no
+// tiene activas las notificaciones de la app, aparece este aviso con el botón para activarlas. «Ahora no»
+// solo lo cierra por esta visita. Si hay otro aviso abierto (por ejemplo, un festejo), espera a que se cierre.
+// Estilos .pt-invita* en la sección 22 de la marca.
+const INVITA_APP = 'Servicio médico';
+const INVITA_QUE = 'las citas nuevas y cuando se confirmen o cancelen las tuyas';
+let avisosInvitados = false;
+const avisosEstado = () => push.estado();
+const avisosActivar = () => push.activar();
+const invitaPasos = (ios, android, inst) => (ios
+  ? `Abre <b>Configuración › Notificaciones › ${INVITA_APP}</b> y activa <b>Permitir notificaciones</b>.`
+  : android
+    ? (inst
+      ? `Mantén presionado el ícono de <b>${INVITA_APP}</b> › <b>Información de la app</b> › <b>Notificaciones</b> y actívalas.`
+      : 'Toca el ícono junto a la dirección (arriba) › <b>Permisos</b> › <b>Notificaciones</b> › <b>Permitir</b>, y vuelve a entrar.')
+    : 'Haz clic en el ícono junto a la dirección (arriba, a la izquierda) › <b>Notificaciones</b> › <b>Permitir</b>, y vuelve a cargar la página.');
+export async function invitarAvisos() {
+  if (EN_PORTAL || avisosInvitados) return;
+  avisosInvitados = true;
+  const est = await avisosEstado().catch(() => 'no-soportado');
+  if (est === 'activo' || est === 'no-soportado') return;
+  const root = document.getElementById('modal-root');
+  for (let i = 0; i < 180 && root?.children.length; i++) await new Promise((ok) => setTimeout(ok, 1000));
+  if (!root || root.children.length || (await avisosEstado().catch(() => 'activo')) === 'activo') return;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /android/i.test(navigator.userAgent);
+  const inst = window.matchMedia?.('(display-mode: standalone)').matches || window.matchMedia?.('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  const instalar = est === 'instalar', bloqueadas = est === 'bloqueado', puede = !instalar && !bloqueadas;
+  const body = `<div class="pt-invita"><div class="pt-invita-petrus" aria-hidden="true"></div>
+    <p class="pt-invita-lead">Recibe al momento en este dispositivo ${INVITA_QUE}, aunque la app esté cerrada.</p>
+    ${instalar ? `<p class="pt-invita-pasos">En iPhone y iPad los avisos solo llegan a la app instalada: toca <b>Compartir › Agregar a inicio</b>, abre ${INVITA_APP} desde el ícono y actívalas ahí.</p>`
+      : bloqueadas ? `<p class="pt-invita-pasos">Este dispositivo tiene bloqueadas las notificaciones de ${INVITA_APP}. ${invitaPasos(ios, android, inst)}</p>`
+      : '<p class="pt-invita-nota">Puedes desactivarlas cuando quieras en <b>Mi perfil</b>.</p>'}</div>`;
+  await openModal({
+    title: instalar ? `Instala ${INVITA_APP} para recibir avisos` : bloqueadas ? 'Tus notificaciones están bloqueadas' : 'Activa tus notificaciones',
+    body, size: 'sm', confirmDiscard: false, submitText: 'Activar notificaciones',
+    onOpen: (ctx) => {
+      const no = ctx.form?.querySelector('.modal-foot [data-close]');
+      if (no && puede) no.textContent = 'Ahora no';
+      ctx.form?.addEventListener('submit', () => { const b = ctx.form.querySelector('[data-submit]'); if (b) b.innerHTML = b.innerHTML.replace('Guardando…', 'Activando…'); });
+    },
+    onSubmit: puede ? async () => { await avisosActivar(); toast('Notificaciones activadas en este dispositivo.', 'success'); return true; } : null,
+  });
+}

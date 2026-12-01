@@ -2478,6 +2478,12 @@ html:not(.en-portal) .portal-btn { display: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 @media (prefers-reduced-motion: reduce) { .splash .spinner::before { animation-duration: 2.4s; } .login > .login-wrap::before, .login .login-card::before { animation: none; } }
+/* ---------- 22. Invitación a activar las notificaciones (portal y apps) ---------- */
+.pt-invita { text-align: center; }
+.pt-invita-petrus { width: 132px; height: 132px; margin: -4px auto 8px; border-radius: 50%; background: var(--pt-petrus-saluda) center 70% / 86% no-repeat, radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--pt-marca) 22%, transparent), transparent 68%); }
+.pt-invita-lead { margin: 0 0 12px; font-size: 14.5px; line-height: 1.45; color: var(--text); }
+.pt-invita-nota { margin: 0; color: var(--muted); font-size: 12.5px; }
+.pt-invita-pasos { margin: 0; padding: 10px 12px; border-radius: 12px; text-align: left; font-size: 13px; line-height: 1.45; background: color-mix(in srgb, #D97706 10%, var(--card)); border: 1px solid color-mix(in srgb, #D97706 35%, var(--line)); }
 /* Fin marca Pet's Table */
 
 /* =====================================================================
