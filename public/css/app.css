@@ -2291,7 +2291,16 @@ html:not(.en-portal) .portal-btn { display: none !important; }
 .page-intro.pt-festejo::before { content: ""; position: absolute; right: 6px; bottom: 0; height: 128px; aspect-ratio: 129 / 160; pointer-events: none;
   background: var(--pt-petrus-celebra) center bottom / contain no-repeat; filter: drop-shadow(0 12px 18px rgba(15, 23, 42, .25)); animation: ptEntra .7s .1s cubic-bezier(.2, .9, .3, 1) backwards; }
 .page-intro.pt-festejo .eyebrow::before { display: none; }
-@media (max-width: 860px) { .faq-hero-txt { padding-right: 96px; } .faq-hero-txt::after { height: 120px; bottom: auto; top: -6px; } }
+/* Celular y tableta: la columna nunca es más ancha que la tarjeta (el buscador y la guía la ensanchaban y
+   Petrus quedaba recortado); Petrus va completo arriba a la derecha, junto al título. */
+@media (max-width: 860px) {
+  .faq-hero { grid-template-columns: minmax(0, 1fr) !important; }
+  .faq-hero > * { min-width: 0; }
+  .faq-hero-txt { padding-right: 0; }
+  .faq-hero-txt > .eyebrow { display: block; }
+  .faq-hero-txt > .eyebrow, .faq-hero-txt > h1, .faq-hero-txt > p { margin-right: 104px; }
+  .faq-hero-txt::after { height: 124px; bottom: auto; top: -8px; right: -4px; }
+}
 @media (max-width: 560px) { .page-intro.pt-festejo { padding-right: 92px; } .page-intro.pt-festejo::before { height: 96px; } }
 @media (prefers-reduced-motion: reduce) { .faq-hero-txt::after, .page-intro.pt-festejo::before { animation: none; } }
 
@@ -2478,12 +2487,26 @@ html:not(.en-portal) .portal-btn { display: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 @media (prefers-reduced-motion: reduce) { .splash .spinner::before { animation-duration: 2.4s; } .login > .login-wrap::before, .login .login-card::before { animation: none; } }
+
 /* ---------- 22. Invitación a activar las notificaciones (portal y apps) ---------- */
 .pt-invita { text-align: center; }
 .pt-invita-petrus { width: 132px; height: 132px; margin: -4px auto 8px; border-radius: 50%; background: var(--pt-petrus-saluda) center 70% / 86% no-repeat, radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--pt-marca) 22%, transparent), transparent 68%); }
 .pt-invita-lead { margin: 0 0 12px; font-size: 14.5px; line-height: 1.45; color: var(--text); }
 .pt-invita-nota { margin: 0; color: var(--muted); font-size: 12.5px; }
 .pt-invita-pasos { margin: 0; padding: 10px 12px; border-radius: 12px; text-align: left; font-size: 13px; line-height: 1.45; background: color-mix(in srgb, #D97706 10%, var(--card)); border: 1px solid color-mix(in srgb, #D97706 35%, var(--line)); }
+
+/* ---------- 23. Petrus de diciembre: versión navideña del 1 al 31 de diciembre ----------
+   theme-init.js de cada app agrega html.pt-navidad en diciembre (hora de la Ciudad de México). Mismas
+   poses y tamaños que las originales; la del regalo sustituye a Petrus sentado (inicio de sesión). */
+html.pt-navidad {
+  --pt-petrus-busto: url('https://portal-petstable.vercel.app/Branding/web/navidad/petrus-busto-384.png');
+  --pt-petrus-busto-sm: url('https://portal-petstable.vercel.app/Branding/web/navidad/petrus-busto-192.png');
+  --pt-petrus-sentado: url('https://portal-petstable.vercel.app/Branding/web/navidad/petrus-sentado-540.png');
+  --pt-petrus-saluda: url('https://portal-petstable.vercel.app/Branding/web/navidad/petrus-saludando-360.png');
+  --pt-petrus-pensando: url('https://portal-petstable.vercel.app/Branding/web/navidad/petrus-pensando-240.png');
+  --pt-petrus-celebra: url('https://portal-petstable.vercel.app/Branding/web/navidad/petrus-celebrando-160.png');
+  --pt-petrus-echado: url('https://portal-petstable.vercel.app/Branding/web/navidad/petrus-echado-240.png');
+}
 /* Fin marca Pet's Table */
 
 /* =====================================================================
