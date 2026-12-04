@@ -969,12 +969,79 @@ export function toCSV(rows, cols) {
   };
   return '﻿' + [cols.map((c) => cell(c.label)).join(','), ...rows.map((r) => cols.map((c) => cell(c.get(r))).join(','))].join('\r\n');
 }
+// ---------- Exportar a Excel (.xlsx sin librerías) ----------
+// Toda descarga CSV sale como libro .xlsx: encabezado verde fijo, filtro y anchos de columna.
+// Se abre en Excel y en Google Sheets (Archivo › Importar o subiéndolo a Drive).
 export function descargar(nombre, contenido, tipo = 'text/csv;charset=utf-8') {
-  const url = URL.createObjectURL(new Blob([contenido], { type: tipo }));
+  if (typeof contenido === 'string' && /^text\/csv/.test(tipo)) {
+    contenido = xlsxDeFilas(csvAFilas(contenido), String(nombre).replace(/\.csv$/i, ''));
+    nombre = String(nombre).replace(/\.csv$/i, '') + '.xlsx';
+    tipo = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  }
+  const url = URL.createObjectURL(contenido instanceof Blob ? contenido : new Blob([contenido], { type: tipo }));
   const a = Object.assign(document.createElement('a'), { href: url, download: nombre });
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+// Lee el CSV que arma toCSV (comillas dobles, BOM, «'» que evita fórmulas)
+export function csvAFilas(t) {
+  t = String(t).replace(/^﻿/, '');
+  const filas = []; let fila = [], c = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (q) { if (ch === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ',') { fila.push(c); c = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; fila.push(c); filas.push(fila); fila = []; c = ''; }
+    else c += ch;
+  }
+  if (c !== '' || fila.length) { fila.push(c); filas.push(fila); }
+  return filas.map((f) => f.map((v) => (/^'[=+\-@\t\r]/.test(v) ? v.slice(1) : v)));
+}
+const XLSX_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function xlsxZip(archivos) {
+  const enc = new TextEncoder(); const partes = []; const central = []; let pos = 0;
+  const u16 = (v) => [v & 255, (v >>> 8) & 255]; const u32 = (v) => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  for (const [ruta, texto] of archivos) {
+    const nom = enc.encode(ruta); const dat = enc.encode(texto);
+    let crc = 0xFFFFFFFF; for (let i = 0; i < dat.length; i++) crc = XLSX_CRC[(crc ^ dat[i]) & 255] ^ (crc >>> 8); crc = (crc ^ 0xFFFFFFFF) >>> 0;
+    const comun = [...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(dat.length), ...u32(dat.length), ...u16(nom.length), ...u16(0)];
+    const loc = new Uint8Array([...u32(0x04034B50), ...comun]);
+    partes.push(loc, nom, dat);
+    central.push(new Uint8Array([...u32(0x02014B50), ...u16(20), ...comun, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(pos)]), nom);
+    pos += loc.length + nom.length + dat.length;
+  }
+  const tam = central.reduce((s, p) => s + p.length, 0);
+  const fin = new Uint8Array([...u32(0x06054B50), ...u16(0), ...u16(0), ...u16(archivos.length), ...u16(archivos.length), ...u32(tam), ...u32(pos), ...u16(0)]);
+  return new Blob([...partes, ...central, fin], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+export function xlsxDeFilas(filas, hoja = 'Datos') {
+  const x = (s) => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const col = (i) => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  const nCols = Math.max(1, ...filas.map((f) => f.length));
+  const anchos = Array.from({ length: nCols }, (_, j) => Math.min(60, Math.max(10, ...filas.slice(0, 400).map((f) => String(f[j] ?? '').length + 2))));
+  const esNum = (v) => /^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(v);
+  const filasXml = filas.map((f, i) => `<row r="${i + 1}">${f.map((v, j) => {
+    const ref = `${col(j)}${i + 1}`; const s = i === 0 ? ' s="1"' : '';
+    if (v === '' || v == null) return i === 0 ? `<c r="${ref}"${s}/>` : '';
+    if (i > 0 && esNum(v)) return `<c r="${ref}"><v>${v}</v></c>`;
+    return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+  }).join('')}</row>`).join('');
+  const ult = `${col(nCols - 1)}${Math.max(1, filas.length)}`;
+  const nombreHoja = x(String(hoja).replace(/[\\/?*[\]:]/g, ' ').slice(0, 31) || 'Datos');
+  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${anchos.map((w, j) => `<col min="${j + 1}" max="${j + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${filasXml}</sheetData>${filas.length > 1 ? `<autoFilter ref="A1:${ult}"/>` : ''}</worksheet>`;
+  const estilos = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF188038"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>';
+  return xlsxZip([
+    ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${nombreHoja}" sheetId="1" r:id="rId1"/></sheets>${filas.length > 1 ? `<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${nombreHoja.replace(/'/g, "''")}'!$A$1:$${col(nCols - 1)}$${filas.length}</definedName></definedNames>` : ''}</workbook>`],
+    ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/worksheets/sheet1.xml', sheet],
+    ['xl/styles.xml', estilos],
+  ]);
+}
+// Ícono de Google Sheets para los botones de exportar (hoja verde con su cuadrícula blanca)
+export const ICONO_SHEETS = '<svg class="ico-sheets" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 2H6.2A2.2 2.2 0 0 0 4 4.2v15.6A2.2 2.2 0 0 0 6.2 22h11.6a2.2 2.2 0 0 0 2.2-2.2V7.5Z" fill="#0F9D58"/><path d="M14.5 2v4.3c0 .7.5 1.2 1.2 1.2H20Z" fill="#87CEAC"/><path d="M7.6 10.6h8.8v7.2H7.6Zm1.3 1.3v1.6h2.4v-1.6Zm3.7 0v1.6h2.5v-1.6Zm-3.7 2.9v1.7h2.4v-1.7Zm3.7 0v1.7h2.5v-1.7Z" fill="#fff"/></svg>';
 
 // ---------- Fotos de usuario ----------
 // Avatar con foto (si existe) y respaldo de iniciales cuando la imagen no carga

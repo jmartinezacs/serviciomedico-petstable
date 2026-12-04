@@ -10,8 +10,7 @@ import {
   DataTable, paged, sanitizeSearch, debounce, pill, must, fmtNum, fmtDate, fmtDateTime, todayISO, addDays,
   dayStartTs, dayEndTs, plural, cantUnidad, equivEmpaque, existenciaHTML,
   emptyState, errorState, refreshIcons, toCSV, descargar,
-  emoji,
-} from '../core.js';
+  emoji, ICONO_SHEETS } from '../core.js';
 
 let root, tStock, tLotes, tMovs, tab = 'stock';
 
@@ -174,7 +173,7 @@ async function renderReabasto() {
     box.innerHTML = `
       <div class="card-head"><div><h3>Pedido sugerido</h3>
         <p>Consumo real de los últimos 90 días (medicamentos entregados en consultas). Se sugiere cubrir ${fmtNum(cfg.dias_cobertura)} días y nunca quedar por debajo del mínimo. La cobertura objetivo se cambia en Usuarios → Configuración.</p></div>
-        <button class="btn secondary" data-i="exportar-reabasto" ${data.length ? '' : 'disabled'}>${icon('file-spreadsheet')} Exportar a Excel</button></div>
+        <button class="btn btn-sheets" data-i="exportar-reabasto" ${data.length ? '' : 'disabled'}>${ICONO_SHEETS} Exportar a Excel</button></div>
       ${data.length ? `<p class="hint">${pedir.length ? `${fmtNum(pedir.length)} de ${fmtNum(data.length)} medicamentos requieren reabasto.` : 'Ningún medicamento requiere reabasto por ahora.'}</p>
         <div class="table-wrap responsive"><table class="table"><thead><tr><th>Medicamento</th><th class="num">Existencia</th><th class="num">Consumo mensual</th><th class="num">Cobertura</th><th class="num">Pedido sugerido</th></tr></thead>
         <tbody>${data.map(row).join('')}</tbody></table></div>`

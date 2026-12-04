@@ -5,8 +5,7 @@
 // =====================================================================
 import {
   sb, esc, icon, toast, errMsg, todayISO, addDays, fmtDate, fmtTime, fmtDateTime, MOTIVOS, ESTADOS,
-  fetchAll, toCSV, descargar, must, dayStartTs, dayEndTs, APP_VERSION, refreshIcons,
-} from '../core.js';
+  fetchAll, toCSV, descargar, must, dayStartTs, dayEndTs, APP_VERSION, refreshIcons, ICONO_SHEETS } from '../core.js';
 
 let root;
 const TIPOS_MOV = { entrada: 'Entrada', salida: 'Salida', ajuste: 'Ajuste', dispensacion: 'Dispensación' };
@@ -37,7 +36,7 @@ export default {
         <div class="report-grid">
           ${REPORTES.map((r) => `<div class="report-card"><div class="report-ico">${icon(r.ico)}</div>
             <div><b>${esc(r.titulo)}</b><p>${esc(r.texto)}</p></div>
-            <button class="btn secondary" data-exp="${r.id}">${icon('file-spreadsheet')} Descargar</button></div>`).join('')}
+            <button class="btn btn-sheets" data-exp="${r.id}">${ICONO_SHEETS} Descargar</button></div>`).join('')}
         </div>
       </div>
       <div class="card">
