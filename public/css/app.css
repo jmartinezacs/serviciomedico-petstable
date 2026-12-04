@@ -2560,6 +2560,123 @@ html.pt-navidad {
   :root .table-wrap.responsive tbody tr:hover td:first-child { box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) { :root .fabs .fab, :root .fabs .fab::before { animation: none !important; } }
+
+/* ---------- 25. Indicadores «vivos» (propuesta 04/12/2026) ----------
+   Mismo tamaño y contenido; más color y acabado: cada tono es un degradado de dos colores (--ac → --ac2),
+   filo superior completo, ícono sobre un disco de color con aro, cifra en degradado, barra con brillo
+   y «Ver detalle» como pastilla. Sustituye esquineros y retícula de puntos (secciones 20 y 21). */
+:root:root .kx { --ac2: color-mix(in srgb, var(--ac) 55%, #fff); }
+:root:root .kx.t-blue { --ac: #2563EB; --ac2: #06B6D4; }
+:root:root .kx.t-green { --ac: #15A34A; --ac2: #84CC16; }
+:root:root .kx.t-red { --ac: #E11D48; --ac2: #FB7185; }
+:root:root .kx.t-orange { --ac: #F58020; --ac2: #FBBF24; }
+:root:root .kx.t-violet { --ac: #7C3AED; --ac2: #C084FC; }
+:root:root .kx.t-amber, :root:root .kx.t-gold { --ac: #D97706; --ac2: #FACC15; }
+:root:root .kx.t-teal, :root:root .kx.t-cyan, :root:root .kx.t-turquesa { --ac: #0F9488; --ac2: #2FBCAF; }
+:root:root .kx.t-pink { --ac: #DB2777; --ac2: #F472B6; }
+:root:root .kx.t-sky { --ac: #0284C7; --ac2: #38BDF8; }
+:root:root .kx.t-gray, :root:root .kx.t-slate { --ac: #475569; --ac2: #94A3B8; }
+:root:root:root .kx {
+  border: 1px solid color-mix(in srgb, var(--ac) 22%, var(--line));
+  background:
+    radial-gradient(120% 70% at 50% -10%, color-mix(in srgb, var(--ac2) 20%, transparent), transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--ac) 7%, var(--card)) 0%, var(--card) 46%, var(--card) 80%, color-mix(in srgb, var(--ac) 6%, var(--card)) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 1px 2px rgba(15, 23, 42, .06),
+    0 12px 26px -14px color-mix(in srgb, var(--ac) 55%, transparent), 0 26px 50px -34px rgba(15, 23, 42, .45);
+}
+/* Filo superior completo en degradado, con brillo */
+:root:root:root .kx::after { left: 0; right: 0; top: 0; width: auto; height: 4px; border-radius: 18px 18px 0 0;
+  background: linear-gradient(90deg, var(--ac), var(--ac2)); box-shadow: 0 2px 14px -2px color-mix(in srgb, var(--ac) 80%, transparent); }
+/* Luz al pie del segundo tono (sustituye la esfera) */
+:root:root:root .kx::before { inset: auto 0 0 0; width: auto; height: 70px; border-radius: 0 0 18px 18px; box-shadow: none; opacity: 1;
+  background: radial-gradient(75% 100% at 50% 100%, color-mix(in srgb, var(--ac2) 20%, transparent), transparent 75%); }
+/* Sin retícula de puntos: solo un halo limpio detrás del ícono */
+:root:root:root .kx > .kx-top::before { -webkit-mask: none; mask: none; opacity: 1;
+  background: radial-gradient(90px 90px at calc(100% - 37px) 37px, color-mix(in srgb, var(--ac2) 22%, transparent), transparent 70%); }
+/* Ícono: disco de color con aro blanco y sombra del tono */
+:root:root:root .kx-ico { width: 52px; height: 52px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--ac2) 40%, #fff), color-mix(in srgb, var(--ac) 22%, #fff) 70%);
+  box-shadow: 0 0 0 3px var(--card), 0 0 0 4.5px color-mix(in srgb, var(--ac) 35%, transparent), 0 8px 18px -6px color-mix(in srgb, var(--ac) 65%, transparent); }
+:root:root:root .kx-ico.ilus-box { width: 52px; height: 52px; border-radius: 50%; }
+:root:root:root .kx-ico .ilus, :root:root:root .kx-ico img { width: 38px; height: 38px; }
+/* Etiqueta y cifra */
+:root:root:root .kx-top small { color: color-mix(in srgb, var(--ac) 55%, var(--text)); font-weight: 800; }
+:root:root:root .kx:not(.texto) strong { background: linear-gradient(135deg, color-mix(in srgb, var(--ac) 80%, #000) 10%, var(--ac) 55%, var(--ac2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root:root:root .kx-desc { color: color-mix(in srgb, var(--muted) 85%, var(--ac)); }
+/* Barra con brillo */
+:root:root:root .kx-barra { height: 8px; background: color-mix(in srgb, var(--ac) 12%, var(--soft)); box-shadow: inset 0 1px 2px rgba(15, 23, 42, .12); }
+:root:root:root .kx-barra i { background: linear-gradient(90deg, var(--ac), var(--ac2)); box-shadow: 0 0 10px color-mix(in srgb, var(--ac2) 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, .45); }
+/* «Ver detalle» como pastilla */
+:root:root:root .kx-go { margin-top: auto; padding: 6px 14px; border-radius: 99px; translate: 0 6px;
+  background: color-mix(in srgb, var(--ac) 11%, var(--card)); border: 1px solid color-mix(in srgb, var(--ac) 25%, transparent); transition: background .2s, color .2s; }
+:root:root:root .kx > .kx-go { margin-bottom: 6px; }
+:root:root:root .kx.go:hover .kx-go, :root:root:root .kx.go:focus-visible .kx-go { background: linear-gradient(90deg, var(--ac), var(--ac2)); color: #fff; border-color: transparent; }
+:root:root:root .kx.go:hover { border-color: color-mix(in srgb, var(--ac) 45%, var(--line)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 4px rgba(15, 23, 42, .06), 0 20px 40px -16px color-mix(in srgb, var(--ac) 60%, transparent); }
+/* Oscuro: tarjeta grafito con el tono encendido */
+:root[data-theme="dark"]:root:root .kx { border-color: color-mix(in srgb, var(--ac) 38%, transparent);
+  background: radial-gradient(120% 70% at 50% -10%, color-mix(in srgb, var(--ac) 26%, transparent), transparent 62%), linear-gradient(180deg, color-mix(in srgb, var(--ac) 10%, var(--card)), var(--card) 55%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 0 0 1px rgba(0, 0, 0, .3), 0 14px 34px -16px color-mix(in srgb, var(--ac) 45%, transparent); }
+:root[data-theme="dark"]:root:root .kx-ico { background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--ac2) 45%, #1d1d1f), color-mix(in srgb, var(--ac) 30%, #151515) 70%); }
+:root[data-theme="dark"]:root:root .kx-top small { color: color-mix(in srgb, var(--ac2) 70%, #fff); }
+:root[data-theme="dark"]:root:root .kx:not(.texto) strong { background: linear-gradient(135deg, #fff 15%, color-mix(in srgb, var(--ac2) 75%, #fff) 60%, var(--ac2)); -webkit-background-clip: text; background-clip: text; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):root .kx { border-color: color-mix(in srgb, var(--ac) 38%, transparent);
+    background: radial-gradient(120% 70% at 50% -10%, color-mix(in srgb, var(--ac) 26%, transparent), transparent 62%), linear-gradient(180deg, color-mix(in srgb, var(--ac) 10%, var(--card)), var(--card) 55%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 0 0 1px rgba(0, 0, 0, .3), 0 14px 34px -16px color-mix(in srgb, var(--ac) 45%, transparent); }
+  :root:not([data-theme="light"]):root .kx-ico { background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--ac2) 45%, #1d1d1f), color-mix(in srgb, var(--ac) 30%, #151515) 70%); }
+  :root:not([data-theme="light"]):root .kx-top small { color: color-mix(in srgb, var(--ac2) 70%, #fff); }
+  :root:not([data-theme="light"]):root .kx:not(.texto) strong { background: linear-gradient(135deg, #fff 15%, color-mix(in srgb, var(--ac2) 75%, #fff) 60%, var(--ac2)); -webkit-background-clip: text; background-clip: text; }
+}
+@media (max-width: 720px) {
+  :root:root:root .kx-ico, :root:root:root .kx-ico.ilus-box { width: 40px; height: 40px; }
+  :root:root:root .kx-ico .ilus, :root:root:root .kx-ico img { width: 30px; height: 30px; }
+  :root:root:root .kx-go { padding: 5px 11px; }
+}
+:root[data-theme="dark"]:root:root .kx-go { color: color-mix(in srgb, var(--ac2) 80%, #fff); background: color-mix(in srgb, var(--ac) 20%, var(--card)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):root .kx-go { color: color-mix(in srgb, var(--ac2) 80%, #fff); background: color-mix(in srgb, var(--ac) 20%, var(--card)); } }
+
+/* ---------- 26. Botones con más color: cada ícono toma el color de su función ----------
+   Solo en botones secundarios, de ícono y enlaces de acción (el principal sigue naranja). Mismo significado
+   en todas las apps: ver/buscar azul, editar morado, archivos turquesa, crear naranja, fechas índigo,
+   imprimir/compartir cian, filtros ámbar, aprobar verde, borrar rojo. */
+:root { --pt-i-azul: #2563EB; --pt-i-morado: #7C3AED; --pt-i-turq: #0F9488; --pt-i-naranja: #EA6A0A; --pt-i-indigo: #4F46E5; --pt-i-cian: #0891B2; --pt-i-ambar: #D97706; --pt-i-verde: #15A34A; --pt-i-rojo: #DC2626; --pt-i-rosa: #DB2777; }
+:root[data-theme="dark"] { --pt-i-azul: #60A5FA; --pt-i-morado: #A78BFA; --pt-i-turq: #2DD4BF; --pt-i-naranja: #FB923C; --pt-i-indigo: #818CF8; --pt-i-cian: #22D3EE; --pt-i-ambar: #FBBF24; --pt-i-verde: #4ADE80; --pt-i-rojo: #F87171; --pt-i-rosa: #F472B6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pt-i-azul: #60A5FA; --pt-i-morado: #A78BFA; --pt-i-turq: #2DD4BF; --pt-i-naranja: #FB923C; --pt-i-indigo: #818CF8; --pt-i-cian: #22D3EE; --pt-i-ambar: #FBBF24; --pt-i-verde: #4ADE80; --pt-i-rojo: #F87171; --pt-i-rosa: #F472B6; } }
+:is(.btn.secondary, .btn.ghost, .icon-btn, .link-btn, .btn.sm:not(.primary):not(.danger):not(.danger-soft):not(.btn-sheets)) > svg { transition: color .2s, transform .2s; }
+:is(.btn.secondary, .btn.ghost, .icon-btn, .link-btn) > svg:is(.lucide-eye, .lucide-search, .lucide-scan-search, .lucide-zoom-in, .lucide-maximize-2, .lucide-external-link, .lucide-info, .lucide-list, .lucide-layout-list, .lucide-table) { color: var(--pt-i-azul); }
+:is(.btn.secondary, .btn.ghost, .icon-btn, .link-btn) > svg:is(.lucide-pencil, .lucide-pencil-line, .lucide-pen, .lucide-pen-line, .lucide-square-pen, .lucide-edit, .lucide-edit-3, .lucide-settings, .lucide-settings-2, .lucide-sliders-horizontal) { color: var(--pt-i-morado); }
+:is(.btn.secondary, .btn.ghost, .icon-btn, .link-btn) > svg:is(.lucide-paperclip, .lucide-upload, .lucide-file-up, .lucide-image, .lucide-camera, .lucide-folder, .lucide-folder-open, .lucide-file-text, .lucide-files, .lucide-qr-code, .lucide-scan-line) { color: var(--pt-i-turq); }
+:is(.btn.secondary, .btn.ghost, .icon-btn, .link-btn) > svg:is(.lucide-plus, .lucide-circle-plus, .lucide-plus-circle, .lucide-file-plus, .lucide-file-plus-2, .lucide-copy-plus, .lucide-user-plus, .lucide-send, .lucide-rocket) { color: var(--pt-i-naranja); }
+:is(.btn.secondary, .btn.ghost, .icon-btn, .link-btn) > svg:is(.lucide-calendar, .lucide-calendar-days, .lucide-calendar-check, .lucide-calendar-clock, .lucide-calendar-plus, .lucide-clock, .lucide-history, .lucide-undo-2, .lucide-rotate-ccw, .lucide-arrow-up-left, .lucide-arrow-left) { color: var(--pt-i-indigo); }
+:is(.btn.secondary, .btn.ghost, .icon-btn, .link-btn) > svg:is(.lucide-printer, .lucide-share, .lucide-share-2, .lucide-copy, .lucide-link, .lucide-mail, .lucide-message-circle, .lucide-bell, .lucide-download, .lucide-file-down) { color: var(--pt-i-cian); }
+:is(.btn.secondary, .btn.ghost, .icon-btn, .link-btn) > svg:is(.lucide-filter, .lucide-funnel, .lucide-list-filter, .lucide-arrow-up-down, .lucide-refresh-cw, .lucide-rotate-cw, .lucide-shuffle, .lucide-columns-3, .lucide-star, .lucide-flag) { color: var(--pt-i-ambar); }
+:is(.btn.secondary, .btn.ghost, .icon-btn, .link-btn) > svg:is(.lucide-check, .lucide-check-circle, .lucide-check-circle-2, .lucide-circle-check, .lucide-badge-check, .lucide-file-check-2, .lucide-stamp, .lucide-search-check, .lucide-shield-check, .lucide-save) { color: var(--pt-i-verde); }
+:is(.btn.secondary, .btn.ghost, .icon-btn, .link-btn) > svg:is(.lucide-trash, .lucide-trash-2, .lucide-x, .lucide-ban, .lucide-archive, .lucide-circle-x, .lucide-x-circle, .lucide-log-out) { color: var(--pt-i-rojo); }
+:is(.btn.secondary, .btn.ghost, .icon-btn, .link-btn) > svg:is(.lucide-heart, .lucide-award, .lucide-gift, .lucide-sparkles, .lucide-chart-bar, .lucide-bar-chart-3, .lucide-chart-pie, .lucide-pie-chart, .lucide-trending-up) { color: var(--pt-i-rosa); }
+@media (hover: hover) { :is(.btn.secondary, .btn.ghost, .icon-btn):hover > svg { transform: scale(1.12); } }
+/* Cifra en degradado: margen para que el último dígito no se recorte (background-clip recorta al borde) */
+:root:root:root .kx strong { padding: 0 .12em; max-width: 100%; }
+/* Celular: el ícono va arriba y centrado (ya no encima de la etiqueta) */
+@media (max-width: 720px) {
+  :root:root:root .kx { padding-top: 14px; }
+  :root:root:root .kx-ico, :root:root:root .kx-ico.ilus-box { position: static; margin: 2px auto 8px; width: 42px; height: 42px; }
+  :root:root:root .kx > .kx-top::before { background: radial-gradient(80px 70px at 50% 30px, color-mix(in srgb, var(--ac2) 22%, transparent), transparent 70%); }
+  :root:root:root .kx-top { padding: 0 2px; }
+  :root:root:root .kx strong { font-size: clamp(22px, 7.4vw, 27px); }
+}
+
+/* ---------- 27. Saludo del panel sin botones (petición 04/12/2026) ----------
+   La tarjeta de bienvenida solo saluda; las acciones viven en el menú y en los botones flotantes. */
+:root .page-intro:has(.hello) .page-actions { display: none !important; }
+
+/* ---------- 28. Gráficas con muchas categorías: se desplazan en la tarjeta (graficaDesplazable de core.js) ---------- */
+.chart-box.chart-desliza { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--pt-marca) 55%, transparent) transparent;
+  -webkit-mask: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+.chart-box.chart-desliza-v { -webkit-mask: linear-gradient(180deg, #000 calc(100% - 28px), transparent); mask: linear-gradient(180deg, #000 calc(100% - 28px), transparent); }
+.chart-box.chart-desliza.al-final { -webkit-mask: none; mask: none; }
+.chart-box.chart-desliza::-webkit-scrollbar { height: 7px; width: 7px; }
+.chart-box.chart-desliza::-webkit-scrollbar-thumb { border-radius: 9px; background: color-mix(in srgb, var(--pt-marca) 55%, transparent); }
+.card:has(> .chart-desliza) > .card-head p::after, .card:has(.chart-desliza) .card-head p::after { content: " · Desliza para ver más o tócala para verla completa"; color: var(--pt-marca); font-weight: 600; }
 /* Fin marca Pet's Table */
 
 /* =====================================================================
