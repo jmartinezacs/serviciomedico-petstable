@@ -639,8 +639,110 @@ function graficaDesplazable(canvas, config) {
     box.addEventListener('scroll', () => { const v = box.classList.contains('chart-desliza-v'); box.classList.toggle('al-final', v ? box.scrollTop + box.clientHeight >= box.scrollHeight - 4 : box.scrollLeft + box.clientWidth >= box.scrollWidth - 4); }, { passive: true });
   }
 }
+// ---------- Plus de las gráficas (04/12/2026) ----------
+// 1) Línea punteada de promedio (o de meta, si la gráfica trae options._meta) en barras y líneas de una serie.
+// 2) Comparación con el periodo anterior junto al título cuando las categorías son meses.
+// 3) La barra mayor resalta: las demás se suavizan un poco.
+// 4) El recuadro de información dice qué porcentaje del total representa cada valor.
+// Se desactivan por gráfica con options._sinPromedio, _sinComparar, _sinResaltar o dataset._sinTotal.
+// (Chart.js descarta las opciones que empiezan con «_»: los complementos las leen de canvas.__ptCfg.)
+const fmtG = (v) => new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 }).format(v);
+const numerosG = (ds) => (ds?.data || []).map((v) => (v && typeof v === 'object' ? Number(v.y ?? v.x) : Number(v)));
+const apiladaG = (chart) => !!(chart.options.scales?.x?.stacked || chart.options.scales?.y?.stacked);
+function unaSerieG(chart) {
+  const vis = chart.data.datasets.filter((d, i) => !chart.getDatasetMeta(i).hidden);
+  return vis.length === 1 && !vis[0].stack && !apiladaG(chart) ? vis[0] : null;
+}
+const sinEjesG = (t) => ['pie', 'doughnut', 'polarArea', 'radar'].includes(t);
+const lineaPromedio = {
+  id: 'ptPromedio',
+  afterDatasetsDraw(chart) {
+    const o = chart.canvas.__ptCfg?.options || {};
+    if (sinEjesG(chart.config.type) || o._sinPromedio) return;
+    const ds = unaSerieG(chart); if (!ds) return;
+    const vals = numerosG(ds).filter(Number.isFinite);
+    const meta = Number(o._meta), hayMeta = o._meta !== undefined && Number.isFinite(meta);
+    if (vals.length < 3 && !hayMeta) return;
+    const v = hayMeta ? meta : vals.reduce((s, n) => s + n, 0) / vals.length;
+    if (!hayMeta && !v) return;
+    const horiz = chart.options.indexAxis === 'y', eje = horiz ? chart.scales.x : chart.scales.y;
+    if (!eje) return;
+    const p = eje.getPixelForValue(v), { left, right, top, bottom } = chart.chartArea;
+    if (p < (horiz ? left : top) - 1 || p > (horiz ? right : bottom) + 1) return;
+    const { ctx } = chart, z = chart.canvas.dataset.zoom ? 1.3 : 1;
+    const col = hayMeta ? '#15A34A' : '#0F9488';
+    ctx.save();
+    ctx.setLineDash([6, 5]); ctx.lineWidth = 1.6; ctx.strokeStyle = col;
+    ctx.beginPath(); if (horiz) { ctx.moveTo(p, top); ctx.lineTo(p, bottom); } else { ctx.moveTo(left, p); ctx.lineTo(right, p); } ctx.stroke();
+    ctx.setLineDash([]);
+    const txt = `${hayMeta ? 'Meta' : 'Promedio'} ${fmtG(v)}${ds._sufijo || ''}`;
+    ctx.font = `700 ${10.5 * z}px Inter, Segoe UI, system-ui, sans-serif`;
+    const w = ctx.measureText(txt).width + 14 * z, h = 18 * z;
+    let x = horiz ? Math.min(p + 4, right - w) : left + 6, y = horiz ? top - h - 2 : p - h - 4;
+    if (y < 0) y = horiz ? top : p + 4;
+    ctx.fillStyle = col; ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, h / 2); else ctx.rect(x, y, w, h);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x + w / 2, y + h / 2 + 0.5);
+    ctx.restore();
+  },
+};
+const resaltaMayor = {
+  id: 'ptMayor',
+  afterDatasetsDraw(chart) {
+    if (chart.config.type !== 'bar' || chart.canvas.__ptCfg?.options?._sinResaltar) return;
+    const ds = unaSerieG(chart); if (!ds) return;
+    const vals = numerosG(ds); if (vals.filter((n) => n > 0).length < 3) return;
+    const max = Math.max(...vals.filter(Number.isFinite));
+    if (vals.filter((n) => n === max).length > 1) return;
+    const meta = chart.getDatasetMeta(chart.data.datasets.indexOf(ds));
+    const { ctx } = chart, horiz = chart.options.indexAxis === 'y';
+    const fondo = getComputedStyle(document.documentElement).getPropertyValue('--card').trim() || '#FFFFFF';
+    ctx.save(); ctx.globalAlpha = 0.3; ctx.fillStyle = fondo;
+    meta.data.forEach((el, i) => {
+      if (vals[i] === max || !vals[i]) return;
+      const p = el.getProps(['x', 'y', 'base', 'width', 'height'], true);
+      if (horiz) ctx.fillRect(Math.min(p.x, p.base), p.y - p.height / 2, Math.abs(p.x - p.base), p.height);
+      else ctx.fillRect(p.x - p.width / 2, Math.min(p.y, p.base), p.width, Math.abs(p.base - p.y));
+    });
+    ctx.restore();
+  },
+};
+function etiquetaTooltip(c) {
+  const ds = c.dataset, t = c.chart.config.type, dona = sinEjesG(t);
+  const v = c.parsed && typeof c.parsed === 'object' ? (c.chart.options.indexAxis === 'y' ? c.parsed.x : c.parsed.y) : c.parsed;
+  const nombre = dona ? c.label : ds.label || '';
+  let s = ` ${nombre ? `${nombre}: ` : ''}${c.formattedValue}${ds._sufijo || ''}`;
+  const vals = numerosG(ds).filter(Number.isFinite);
+  const tot = vals.reduce((a, n) => a + n, 0);
+  const aplica = !ds._sinTotal && !ds._porcentaje && !String(ds._sufijo || '').includes('%') && (dona || (ds.type || t) === 'bar') && vals.every((n) => n >= 0) && vals.length > 1;
+  if (aplica && tot > 0 && Number(v) >= 0) s += ` · ${fmtG((Number(v) / tot) * 100)}% del total`;
+  return s;
+}
+const MES_G = /^(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)[a-z]*\.?(\s|$|\d|-)|^\d{4}-\d{2}/i;
+function comparativoGrafica(canvas, config) {
+  if (canvas.dataset.zoom) return;
+  const h = canvas.closest('.card')?.querySelector('.card-head h3, .card-head h2');
+  if (!h) return;
+  h.querySelector('.pt-delta')?.remove();
+  if (config.options?._sinComparar || sinEjesG(config.type)) return;
+  const labels = (config.data?.labels || []).map((l) => String(Array.isArray(l) ? l.join(' ') : l).trim());
+  if (labels.length < 3 || !labels.slice(-3).every((l) => MES_G.test(l))) return;
+  const vis = (config.data.datasets || []).filter((d) => !d.hidden);
+  if (vis.length !== 1) return;
+  const vals = numerosG(vis[0]), n = vals.length, a = vals[n - 1], b = vals[n - 2];
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return;
+  const pct = b ? ((a - b) / Math.abs(b)) * 100 : null;
+  const sube = a > b, igual = a === b;
+  const s = document.createElement('span');
+  s.className = `pt-delta ${igual ? 'igual' : sube ? 'sube' : 'baja'}`;
+  s.title = `${labels[n - 1]}: ${fmtG(a)} · ${labels[n - 2]}: ${fmtG(b)}`;
+  s.textContent = igual ? `= igual que ${labels[n - 2]}` : `${sube ? '▲' : '▼'} ${pct === null ? fmtG(Math.abs(a - b)) : `${fmtG(Math.abs(pct))}%`} vs. ${labels[n - 2]}`;
+  h.append(s);
+}
 export function makeChart(canvas, config) {
   if (!window.Chart || !canvas) return null;
+  canvas.__ptCfg = config;
   graficaDesplazable(canvas, config);
   const muted = cssVar('--muted') || '#687B8C', line = cssVar('--line') || '#E3EAEF', text = cssVar('--text') || '#172431', card = cssVar('--card') || '#FFFFFF';
   window.Chart.defaults.font.family = FUENTE;
@@ -668,7 +770,7 @@ export function makeChart(canvas, config) {
   const c = new window.Chart(canvas, {
     ...config,
     data,
-    plugins: [...(config.plugins || []), sombraMarcas, etiquetasDatos],
+    plugins: [...(config.plugins || []), sombraMarcas, lineaPromedio, resaltaMayor, etiquetasDatos],
     options: {
       responsive: true, maintainAspectRatio: false,
       animation: { duration: 750, easing: 'easeOutCubic' },
@@ -694,6 +796,7 @@ export function makeChart(canvas, config) {
               return ` ${ctx.label}: ${fmtN(ctx.parsed)} (${tot ? Math.round((ctx.parsed / tot) * 100) : 0}%)`;
             },
           } : {
+            label: etiquetaTooltip,
             // El cuadro de color del tooltip va liso (el degradado es de la barra)
             labelColor: (ctx) => {
               const b = baseDe(ctx.dataset.medBase, ctx.dataIndex);
@@ -711,6 +814,7 @@ export function makeChart(canvas, config) {
     },
   });
   charts.add(c);
+  comparativoGrafica(canvas, config);
   chartConfigs.set(c, config);
   // El recuadro de información se oculta al salir de la gráfica (no se queda fijo)
   const ocultar = () => { try { c.setActiveElements([]); c.tooltip?.setActiveElements([], { x: 0, y: 0 }); c.update('none'); } catch { /* gráfica destruida */ } };

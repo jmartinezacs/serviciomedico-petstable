@@ -2677,6 +2677,15 @@ html.pt-navidad {
 .chart-box.chart-desliza::-webkit-scrollbar { height: 7px; width: 7px; }
 .chart-box.chart-desliza::-webkit-scrollbar-thumb { border-radius: 9px; background: color-mix(in srgb, var(--pt-marca) 55%, transparent); }
 .card:has(> .chart-desliza) > .card-head p::after, .card:has(.chart-desliza) .card-head p::after { content: " · Desliza para ver más o tócala para verla completa"; color: var(--pt-marca); font-weight: 600; }
+
+/* ---------- 29. Gráficas: comparación con el periodo anterior junto al título (comparativoGrafica de core.js) ---------- */
+.pt-delta { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 2px 9px; border-radius: 99px; vertical-align: 2px; white-space: nowrap;
+  font-size: 11.5px; font-weight: 800; letter-spacing: 0; text-transform: none; border: 1px solid transparent; }
+.pt-delta.sube { color: #0B7A70; background: color-mix(in srgb, #2FBCAF 14%, var(--card)); border-color: color-mix(in srgb, #2FBCAF 35%, transparent); }
+.pt-delta.baja { color: #C2570C; background: color-mix(in srgb, #F58020 12%, var(--card)); border-color: color-mix(in srgb, #F58020 35%, transparent); }
+.pt-delta.igual { color: var(--muted); background: var(--soft); border-color: var(--line); }
+:root[data-theme="dark"] .pt-delta.sube { color: #5EEAD4; } :root[data-theme="dark"] .pt-delta.baja { color: #FDBA74; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pt-delta.sube { color: #5EEAD4; } :root:not([data-theme="light"]) .pt-delta.baja { color: #FDBA74; } }
 /* Fin marca Pet's Table */
 
 /* =====================================================================
