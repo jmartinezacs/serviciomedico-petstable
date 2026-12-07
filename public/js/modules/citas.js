@@ -479,7 +479,7 @@ async function openBloqueos() {
           <input id="bq-motivo" name="motivo" required maxlength="120" placeholder="Ej. vacaciones, curso, junta"></div>
       </div>
       <div class="notice" id="bq-aviso" hidden></div>
-      <div class="section-title">${emoji('sin_servicio', 'st-ilus')} Próximos</div>
+      <div class="section-title">${emoji('calendario', 'st-ilus')} Próximos</div>
       <div id="bq-lista"></div>`,
     onOpen: ({ form }) => {
       const cont = form.querySelector('#bq-lista');

@@ -132,7 +132,7 @@ export const icon = (name, cls = '') => `<i data-lucide="${name}"${cls ? ` class
 // (256 × 256, fondo transparente; ver el README de esa carpeta). Solo se usan los nombres listados en
 // ICONOS_3D; los demás conservan su ilustración. Si una imagen no carga, vuelve sola a la ilustración.
 export const ICONOS_3D = new Set([ // Paquete de imágenes realistas (v1, 53 imágenes)
-  'activo', 'apto', 'caducado', 'calendario', 'camara', 'candado', 'celular', 'cita_atendida', 
+  'activo', 'apto', 'buscar_vacio', 'caducado', 'calendario', 'camara', 'candado', 'celular', 'cita_atendida', 
   'cita_cancelada', 'cita_confirmada', 'cita_no_asistio', 'cita_nueva', 'cita_pendiente', 'comida_medico', 
   'corazon', 'correo', 'equipo', 'estetoscopio', 'examen_egreso', 'examen_ingreso', 'gafete', 'grafica', 
   'huella', 'inactivo', 'instalar', 'insumo', 'kpi_hoy', 'libro', 'llave', 'monitor', 'n_alerta', 'n_avisos', 
@@ -388,7 +388,7 @@ export function bindCounters(root) {
 // ---------- Estados vacíos ----------
 // Ilustración a color de cada estado vacío según el ícono que pide el módulo
 const ILUS_VACIO = {
-  inbox: 'paquete', 'search-x': 'paquete', calendar: 'calendario', 'calendar-off': 'sin_servicio', 'calendar-x': 'cita_cancelada',
+  inbox: 'paquete', 'search-x': 'buscar_vacio', calendar: 'calendario', 'calendar-off': 'sin_servicio', 'calendar-x': 'cita_cancelada',
   history: 'n_bitacora', 'pie-chart': 'grafica', 'bar-chart-3': 'grafica', pill: 'pastilla', 'shield-check': 'apto', stethoscope: 'estetoscopio',
   users: 'n_colaboradores', 'building-2': 'personas', 'clipboard-check': 'n_examenes', layers: 'paquete', 'arrow-left-right': 'n_inventario', 'user-cog': 'n_usuarios',
 };
