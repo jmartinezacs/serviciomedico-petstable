@@ -424,8 +424,8 @@ function adminHTML(k, prox, lotes, stock, act, pad) {
       ${kpi('red', 'stock_bajo', 'Stock bajo mínimo', k.bajo_minimo, `De ${fmtNum(k.medicamentos_activos)} medicamentos activos`, '#/inventario?estado=alerta', k.bajo_minimo > 0 ? 'alerta' : '')}
     </div>
     <div class="grid grid-3 mt">
-      ${statusCard(k.por_caducar ? 'warn' : '', 'Lotes por caducar', `Caducan en ${k.dias_alerta} días o menos`, k.por_caducar, '#/inventario?cad=por_caducar', 'caducado')}
-      ${statusCard(k.caducados ? 'bad' : '', 'Lotes caducados con existencia', 'Retirar del inventario', k.caducados, '#/inventario?cad=caducado', 'n_alerta')}
+      ${statusCard(k.por_caducar ? 'warn' : '', 'Lotes por caducar', `Caducan en ${k.dias_alerta} días o menos`, k.por_caducar, '#/inventario?cad=por_caducar', 'atrasada')}
+      ${statusCard(k.caducados ? 'bad' : '', 'Lotes caducados con existencia', 'Retirar del inventario', k.caducados, '#/inventario?cad=caducado', 'caducado')}
       ${statusCard('', 'Citas confirmadas próximas', 'A partir de hoy', k.confirmadas_proximas, '#/citas?estado=confirmada', 'cita_confirmada')}
     </div>
     ${k.total ? `
