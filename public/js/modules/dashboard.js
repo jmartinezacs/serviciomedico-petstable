@@ -509,8 +509,8 @@ function userHTML(k, prox) {
     <div class="grid grid-4 kx-grid">
       ${kpi('blue', 'cita_confirmada', 'Confirmadas próximas', k.confirmadas_proximas, 'A partir de hoy', '#/citas?estado=confirmada')}
       ${kpi('orange', 'cita_pendiente', 'Pendientes', k.pendientes, 'Esperando confirmación', '#/citas?estado=pendiente')}
-      ${kpi('green', 'cita_atendida', 'Atendidas', pe.atendida || 0, 'En el periodo seleccionado')}
-      ${kpi('red', 'cita_cancelada', 'Canceladas', pe.cancelada || 0, 'En el periodo seleccionado')}
+      ${kpi('green', 'cita_atendida', 'Atendidas', pe.atendida || 0, 'En el periodo seleccionado', '#/citas?estado=atendida')}
+      ${kpi('red', 'cita_cancelada', 'Canceladas', pe.cancelada || 0, 'En el periodo seleccionado', '#/citas?estado=cancelada')}
     </div>
     <div class="grid grid-2 mt">
       <div class="card">${cardHead('Mis próximas citas', 'Pendientes y confirmadas', `<button class="btn primary" data-dash="nueva-cita">${icon('calendar-plus')} Solicitar cita</button>`, 'calendario')}${proximasHTML(prox)}</div>

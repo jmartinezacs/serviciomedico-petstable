@@ -2686,6 +2686,22 @@ html.pt-navidad {
 .pt-delta.igual { color: var(--muted); background: var(--soft); border-color: var(--line); }
 :root[data-theme="dark"] .pt-delta.sube { color: #5EEAD4; } :root[data-theme="dark"] .pt-delta.baja { color: #FDBA74; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pt-delta.sube { color: #5EEAD4; } :root:not([data-theme="light"]) .pt-delta.baja { color: #FDBA74; } }
+
+/* ---------- 30. Indicadores estándar (07/12/2026): como el Panel de Gestión documental ----------
+   Máximo 4 por vista, todos con «Ver detalle» (kpiHTML con go). La pastilla va siempre encendida con el degradado
+   de su tono y texto blanco; al pasar el cursor la tarjeta se eleva y la pastilla crece y brilla. */
+:root:root:root:root .kx.go .kx-go { background: linear-gradient(90deg, var(--ac), var(--ac2)); color: #fff; border-color: transparent;
+  box-shadow: 0 6px 14px -6px var(--ac); position: relative; overflow: hidden; transition: transform .2s, box-shadow .2s; }
+:root:root:root:root .kx.go .kx-go svg { color: #fff; }
+:root:root:root:root .kx.go .kx-go::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%); transform: translateX(-120%); }
+:root:root:root:root .kx.go:hover .kx-go, :root:root:root:root .kx.go:focus-visible .kx-go { transform: scale(1.06); box-shadow: 0 10px 22px -8px var(--ac); }
+:root:root:root:root .kx.go:hover .kx-go::after { transition: transform .7s ease; transform: translateX(120%); }
+:root:root:root:root .kx.go { cursor: pointer; }
+:root:root:root:root .kx.go:hover { transform: translateY(-5px); }
+.pt-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 4px 0; }
+@media (min-width: 901px) { .pt-kpis:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .pt-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { :root:root:root:root .kx.go:hover { transform: none; } :root:root:root:root .kx.go .kx-go::after { display: none; } }
 /* Fin marca Pet's Table */
 
 /* =====================================================================
