@@ -170,7 +170,7 @@ export default {
           </form>
         </div>
         <div class="card">
-          <div class="card-head"><div class="ch-con-ilus"><span class="ch-ilus" aria-hidden="true">${emoji('tema')}</span><h3>Apariencia</h3><p>Se guarda en este dispositivo.</p></div></div>
+          <div class="card-head"><div class="ch-con-ilus"><span class="ch-ilus" aria-hidden="true">${emoji('apariencia')}</span><h3>Apariencia</h3><p>Se guarda en este dispositivo.</p></div></div>
           <div class="seg" role="radiogroup" aria-label="Tema">
             <button data-theme-opt="light" class="${theme === 'light' ? 'active' : ''}">${icon('sun')} Claro</button>
             <button data-theme-opt="dark" class="${theme === 'dark' ? 'active' : ''}">${icon('moon')} Oscuro</button>
