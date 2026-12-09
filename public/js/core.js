@@ -1638,7 +1638,7 @@ export async function invitarAvisos() {
 }
 
 // ---------- Botón «Regresar» (Pet's Table 09/12/2026, estilo en la sección 31 de marca.css) ----------
-// Flotante arriba a la izquierda: vuelve a la vista anterior de la app con history.back(); si la vista se abrió
+// Botón flotante redondo (como los de .fabs) arriba a la izquierda: vuelve a la vista anterior de la app con history.back(); si la vista se abrió
 // directo (enlace, aviso o recarga sin historia), lleva al Panel. Cada entrada del historial guarda su profundidad
 // (ptN) en history.state, y replaceState la conserva, así que el conteo sigue bien aunque la app reescriba la dirección.
 (function regresarFlotante() {
@@ -1652,11 +1652,12 @@ export async function invitarAvisos() {
   };
   if (prof() === null) reemplazar({ ...(history.state || {}), ptN: actual }, '');
   const enInicio = () => { const r = location.hash.replace(/^#\/?/, '').split('?')[0]; return !r || r === 'panel'; };
-  let btn = null;
+  let caja = null;
   const pintar = () => {
-    if (!btn) return;
+    if (!caja) return;
     const ver = actual > 0 || !enInicio();
-    btn.hidden = !ver;
+    caja.hidden = !ver;
+    const btn = caja.firstElementChild;
     document.documentElement.classList.toggle('pt-con-regresar', ver);
     btn.setAttribute('aria-label', actual > 0 ? 'Regresar a la vista anterior' : 'Regresar al Panel');
   };
@@ -1668,15 +1669,16 @@ export async function invitarAvisos() {
   window.addEventListener('popstate', () => { const p = prof(); if (p !== null) { actual = p; pintar(); } });
   const montar = () => {
     const fabs = document.querySelector('.fabs');
-    if (!fabs || btn) return;
-    btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'pt-regresar'; btn.hidden = true;
-    btn.innerHTML = '<span class="pt-regresar-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></span><span>Regresar</span>';
-    btn.addEventListener('click', () => {
+    if (!fabs || caja) return;
+    // Segundo grupo .fabs (después del original, para que querySelector('.fabs') de la app siga dando el de siempre)
+    caja = document.createElement('div');
+    caja.className = 'fabs fabs-regresar'; caja.hidden = true;
+    caja.innerHTML = '<button type="button" class="fab fab-regresar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span class="fab-tip">Regresar</span></button>';
+    caja.firstElementChild.addEventListener('click', () => {
       if (actual > 0) history.back();
       else navigate('#/panel');
     });
-    fabs.insertAdjacentElement('beforebegin', btn);
+    fabs.insertAdjacentElement('afterend', caja);
     pintar();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar); else montar();

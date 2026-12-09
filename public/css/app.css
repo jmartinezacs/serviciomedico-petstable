@@ -2703,37 +2703,27 @@ html.pt-navidad {
 @media (max-width: 900px) { .pt-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { :root:root:root:root .kx.go:hover { transform: none; } :root:root:root:root .kx.go .kx-go::after { display: none; } }
 
-/* ---------- 31. Botón «Regresar» y sin campana flotante (09/12/2026) ----------
-   regresarFlotante() del core.js de cada app pone .pt-regresar arriba a la izquierda, bajo el encabezado: vuelve a la
-   vista anterior de la app (o al Panel si la vista se abrió directo). Mientras se ve, el contenido baja para dejarle
-   su lugar y al desplazarse flota sobre él. La campana flotante (avisos y pendientes) ya no se muestra: para eso
-   están las notificaciones de cada app. */
-.pt-regresar { position: fixed; z-index: 455; top: calc(var(--header-h) + 14px); left: clamp(12px, 2.4vw, 28px);
-  display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px 0 5px; border-radius: 99px; cursor: pointer;
-  font: inherit; font-size: 14px; font-weight: 800; letter-spacing: .01em; color: var(--text, #102536);
-  background: color-mix(in srgb, var(--card, #fff) 82%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
-  border: 1px solid color-mix(in srgb, var(--pt-marca) 30%, var(--line, #E2E8F0));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--card, #fff) 60%, transparent), 0 12px 26px -12px rgba(9, 13, 18, .45), inset 0 1px 0 rgba(255, 255, 255, .5);
-  transition: transform .2s cubic-bezier(.3, 1.4, .5, 1), box-shadow .2s, border-color .2s; -webkit-tap-highlight-color: transparent;
-  animation: ptRegresarEntra .35s cubic-bezier(.2, .8, .2, 1) both; }
-.pt-regresar[hidden] { display: none; }
-.pt-regresar-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #fff;
-  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .38), transparent 50%), linear-gradient(160deg, #FF9A2F, var(--pt-marca));
-  box-shadow: 0 6px 14px -6px var(--pt-marca), inset 0 -2px 0 rgba(0, 0, 0, .12); transition: transform .2s; }
-.pt-regresar-ico svg { width: 20px; height: 20px; }
-.pt-regresar:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--pt-marca) 60%, transparent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--pt-marca) 18%, transparent), 0 14px 30px -12px color-mix(in srgb, var(--pt-marca) 70%, transparent); }
-.pt-regresar:hover .pt-regresar-ico { transform: translateX(-3px); }
-.pt-regresar:active { transform: scale(.96); }
-.pt-regresar:focus-visible { outline: 3px solid color-mix(in srgb, var(--pt-marca) 55%, transparent); outline-offset: 3px; }
-:root.pt-con-regresar .content { padding-top: calc(46px + 30px); }
-@keyframes ptRegresarEntra { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
-:root[data-theme="dark"] .pt-regresar { color: #F1F5F9; background: rgba(28, 28, 30, .82); box-shadow: 0 0 0 3px rgba(11, 11, 12, .6), 0 12px 26px -12px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .06); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pt-regresar { color: #F1F5F9; background: rgba(28, 28, 30, .82); box-shadow: 0 0 0 3px rgba(11, 11, 12, .6), 0 12px 26px -12px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .06); } }
-@media (max-width: 720px) { .pt-regresar { top: calc(var(--header-h) + 10px); height: 42px; font-size: 13.5px; padding-right: 15px; }
-  .pt-regresar-ico { width: 32px; height: 32px; } :root.pt-con-regresar .content { padding-top: calc(42px + 26px); } }
-@media print { .pt-regresar { display: none; } }
-@media (prefers-reduced-motion: reduce) { .pt-regresar { animation: none; transition: none; } .pt-regresar:hover, .pt-regresar:hover .pt-regresar-ico { transform: none; } }
+
+/* ---------- 31. Botón flotante «Regresar» y sin campana flotante (09/12/2026) ----------
+   regresarFlotante() del core.js de cada app pone un segundo grupo .fabs.fabs-regresar arriba a la izquierda, bajo el
+   encabezado, con un .fab redondo como los demás botones flotantes (volumen, brillo y flotación de la sección 24):
+   vuelve a la vista anterior de la app (o al Panel si la vista se abrió directo). Mientras se ve, el contenido baja
+   para dejarle su lugar. La campana flotante (avisos y pendientes) ya no se muestra: para eso están las
+   notificaciones de cada app. */
+:root .fabs.fabs-regresar { top: calc(var(--header-h) + 14px); left: clamp(12px, 2.4vw, 28px); right: auto; bottom: auto; z-index: 455; }
+:root .fabs.fabs-regresar[hidden] { display: none !important; }
+:root .fabs-regresar .fab-regresar { color: #fff; border: 0;
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .3), transparent 48%), linear-gradient(160deg, #2FBCAF, #0E7C74);
+  animation: pt-fab-flota 3.6s ease-in-out infinite, ptRegresarEntra .35s cubic-bezier(.2, .8, .2, 1) both; }
+:root .fabs-regresar .fab-regresar svg { width: 28px; height: 28px; transition: transform .2s; }
+:root .fabs-regresar .fab-regresar:hover svg { transform: translateX(-3px); }
+:root .fabs-regresar .fab-tip { right: auto; left: calc(100% + 12px); }
+:root.pt-con-regresar .content { padding-top: calc(60px + 36px); }
+@keyframes ptRegresarEntra { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+@media (max-width: 720px) { :root .fabs.fabs-regresar { top: calc(var(--header-h) + 10px); left: 12px; right: auto; bottom: auto; }
+  :root.pt-con-regresar .content { padding-top: calc(56px + 24px); } }
+@media print { :root .fabs.fabs-regresar { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { :root .fabs-regresar .fab-regresar { animation: none !important; } :root .fabs-regresar .fab-regresar:hover svg { transform: none; } }
 .fabs .fab-bell, .fabs .notif-wrap, .fabs #bell-btn { display: none !important; }
 /* Fin marca Pet's Table */
 
