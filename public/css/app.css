@@ -2704,27 +2704,111 @@ html.pt-navidad {
 @media (prefers-reduced-motion: reduce) { :root:root:root:root .kx.go:hover { transform: none; } :root:root:root:root .kx.go .kx-go::after { display: none; } }
 
 
-/* ---------- 31. Botón flotante «Regresar» y sin campana flotante (09/12/2026) ----------
-   regresarFlotante() del core.js de cada app pone un segundo grupo .fabs.fabs-regresar arriba a la izquierda, bajo el
-   encabezado, con un .fab redondo como los demás botones flotantes (volumen, brillo y flotación de la sección 24):
-   vuelve a la vista anterior de la app (o al Panel si la vista se abrió directo). Mientras se ve, el contenido baja
-   para dejarle su lugar. La campana flotante (avisos y pendientes) ya no se muestra: para eso están las
-   notificaciones de cada app. */
-:root .fabs.fabs-regresar { top: calc(var(--header-h) + 14px); left: clamp(12px, 2.4vw, 28px); right: auto; bottom: auto; z-index: 455; }
-:root .fabs.fabs-regresar[hidden] { display: none !important; }
-:root .fabs-regresar .fab-regresar { color: #fff; border: 0;
-  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .3), transparent 48%), linear-gradient(160deg, #2FBCAF, #0E7C74);
-  animation: pt-fab-flota 3.6s ease-in-out infinite, ptRegresarEntra .35s cubic-bezier(.2, .8, .2, 1) both; }
-:root .fabs-regresar .fab-regresar svg { width: 28px; height: 28px; transition: transform .2s; }
-:root .fabs-regresar .fab-regresar:hover svg { transform: translateX(-3px); }
-:root .fabs-regresar .fab-tip { right: auto; left: calc(100% + 12px); }
-:root.pt-con-regresar .content { padding-top: calc(60px + 36px); }
-@keyframes ptRegresarEntra { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
-@media (max-width: 720px) { :root .fabs.fabs-regresar { top: calc(var(--header-h) + 10px); left: 12px; right: auto; bottom: auto; }
-  :root.pt-con-regresar .content { padding-top: calc(56px + 24px); } }
-@media print { :root .fabs.fabs-regresar { display: none !important; } }
-@media (prefers-reduced-motion: reduce) { :root .fabs-regresar .fab-regresar { animation: none !important; } :root .fabs-regresar .fab-regresar:hover svg { transform: none; } }
+/* ---------- 31. Botones flotantes HD: Regresar, Inicio, menú de accesos «+» y Volver al portal (09/12/2026) ----------
+   Petición del usuario: todos en la misma columna .fabs, con mejor diseño y efectos. Cada botón es una esfera con
+   degradado de su color (--f1 → --f2), casquete de brillo, aro de luz que gira (ángulo con @property), sombra con su
+   color (--fg) y un gesto propio del ícono al pasar el cursor. El de «Volver al portal» lleva el ícono oficial de
+   Pet's Table en alta resolución. El «+» abre el menú de accesos (montarAccesos de core.js; Trazabilidad y
+   Descongelación con su propio menú, mismo marcado). La campana flotante ya no se muestra. Las reglas llevan
+   :root repetido para mandar sobre los estilos anteriores de cada app (secciones 24 y bloque «Volver al portal»). */
+@property --pt-fab-ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .fabs .fab-bell, .fabs .notif-wrap, .fabs #bell-btn { display: none !important; }
+:root:root:root:root .fabs .fab[hidden], :root:root:root:root .fabs .fab-dial.hidden { display: none !important; }
+:root:root:root:root .fabs { gap: 16px; }
+:root:root:root:root .fabs .fab { --f1: #3C79A8; --f2: #0B2235; --fg: #2FBCAF;
+  position: relative; isolation: isolate; width: 60px; height: 60px; border: 0; border-radius: 50%; color: #fff; text-decoration: none;
+  display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(130% 130% at 30% 12%, var(--f1) 0%, var(--f2) 72%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .5), inset 0 -7px 14px -2px rgba(0, 0, 0, .32), 0 0 0 3px color-mix(in srgb, var(--card, #fff) 86%, transparent),
+    0 16px 28px -12px color-mix(in srgb, var(--fg) 85%, transparent), 0 5px 10px -3px rgba(9, 13, 18, .3);
+  transition: transform .3s cubic-bezier(.3, 1.45, .5, 1), box-shadow .25s; }
+/* Casquete de brillo (vidrio) */
+:root:root:root:root .fabs .fab::before { content: ""; position: absolute; z-index: 1; inset: 3px 9px auto; height: 46%; border-radius: 50% 50% 46% 46% / 64% 64% 36% 36%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .04)); opacity: .55; pointer-events: none; animation: none; background-size: auto; transition: opacity .25s; }
+/* Aro de luz que gira alrededor */
+:root:root:root:root .fabs .fab::after { content: ""; position: absolute; z-index: -1; inset: -5px; padding: 2px; border: 0; border-radius: 50%; pointer-events: none; transform: none;
+  background: conic-gradient(from var(--pt-fab-ang), transparent 0 18%, color-mix(in srgb, var(--fg) 85%, transparent) 32%, #fff 42%, color-mix(in srgb, var(--fg) 85%, transparent) 52%, transparent 68% 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: .75; animation: ptFabAro 6s linear infinite; }
+:root:root:root:root .fabs .fab svg { position: relative; z-index: 2; width: 26px; height: 26px; color: #fff; stroke-width: 2.3;
+  filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, .35)); transition: transform .4s cubic-bezier(.3, 1.6, .5, 1); }
+:root:root:root:root .fabs .fab:hover, :root:root:root:root .fabs .fab:focus-visible { transform: translateY(-4px) scale(1.07); outline: none;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .55), inset 0 -7px 14px -2px rgba(0, 0, 0, .28), 0 0 0 3px color-mix(in srgb, var(--card, #fff) 86%, transparent),
+    0 0 0 8px color-mix(in srgb, var(--fg) 24%, transparent), 0 22px 38px -12px color-mix(in srgb, var(--fg) 95%, transparent), 0 6px 12px -3px rgba(9, 13, 18, .3) !important; }
+:root:root:root:root .fabs .fab:hover::before { opacity: .8; }
+:root:root:root:root .fabs .fab:hover::after, :root:root:root:root .fabs .fab:focus-visible::after { opacity: 1; animation-duration: 1.8s; }
+:root:root:root:root .fabs .fab:active { transform: scale(.92); transition-duration: .1s; }
+/* Etiqueta: píldora oscura de vidrio que entra desde el botón */
+:root:root:root:root .fabs .fab .fab-tip { right: calc(100% + 14px); left: auto; top: 50%; transform: translate(8px, -50%); z-index: 3;
+  padding: 8px 13px; border-radius: 11px; font-size: 12.5px; font-weight: 800; letter-spacing: .01em; color: #fff; white-space: nowrap;
+  background: rgba(14, 19, 25, .9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, var(--fg) 45%, rgba(255, 255, 255, .12)); box-shadow: 0 12px 26px -10px rgba(0, 0, 0, .55);
+  opacity: 0; transition: opacity .18s, transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+:root:root:root:root .fabs .fab:hover .fab-tip, :root:root:root:root .fabs .fab:focus-visible .fab-tip { opacity: 1; transform: translate(0, -50%); }
+/* Colores y gesto de cada botón */
+:root:root:root:root .fabs .fab-home { --f1: #3E80B3; --f2: #0A1F31; --fg: #2FBCAF; }
+:root:root:root:root .fabs .fab-home:hover svg { transform: translateY(-2px) scale(1.12); }
+:root:root:root:root .fabs .fab-regresar { --f1: #6BE6D9; --f2: #0A6B63; --fg: #2FBCAF; }
+:root:root:root:root .fabs .fab-regresar:hover svg { transform: translateX(-4px); }
+:root:root:root:root .fabs .fab-cita { --f1: #FFC078; --f2: #DC5A05; --fg: #F58020; }
+:root:root:root:root .fabs .fab-cita svg { width: 28px; height: 28px; }
+:root:root:root:root .fabs .fab-cita:hover svg { transform: rotate(90deg) scale(1.08); }
+:root:root:root:root body.dial-open .fabs .fab-cita svg { transform: rotate(135deg); }
+:root:root:root:root body.dial-open .fabs .fab-cita .fab-tip { opacity: 0 !important; }
+:root:root:root:root .fabs .fab-buscar { --f1: #B49BFF; --f2: #4C1D95; --fg: #8B5CF6; }
+:root:root:root:root .fabs .fab-buscar:hover svg { transform: rotate(-12deg) scale(1.12); }
+:root:root:root:root .fabs .fab-portal { --f1: #4A4A4C; --f2: #070708; --fg: #F58020;
+  background: url('https://portal-petstable.vercel.app/notif/icono-192.png?v=4') center / 64% no-repeat, radial-gradient(130% 130% at 30% 12%, var(--f1) 0%, var(--f2) 72%); }
+:root:root:root:root .fabs .fab-portal svg { display: none; }
+:root:root:root:root .fabs .fab-portal::before { opacity: .3; }
+:root:root:root:root .fabs .fab-portal:hover { background-size: 72%, auto; }
+:root:root:root:root .fabs .fab-portal { transition: transform .3s cubic-bezier(.3, 1.45, .5, 1), box-shadow .25s, background-size .3s; }
+:root[data-theme="dark"]:root:root:root .fabs .fab-home { --f1: #56565B; --f2: #0E0E10; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):root:root:root .fabs .fab-home { --f1: #56565B; --f2: #0E0E10; } }
+@keyframes ptFabAro { to { --pt-fab-ang: 360deg; } }
+/* Menú de accesos del «+»: abre a la izquierda de la columna, desde abajo (la .fabs fija es su referencia), sin tapar
+   los otros botones ni salirse por arriba */
+:root:root:root:root .fab-dial { position: static; display: flex; }
+:root:root:root:root .fab-dial-menu { position: absolute; z-index: 3; right: calc(100% + 18px); bottom: 2px; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; pointer-events: none; }
+:root:root:root:root .fab-dial-item { display: flex; align-items: center; gap: 12px; border: 0; background: none; padding: 0; font: inherit; cursor: pointer; color: var(--text);
+  opacity: 0; transform: translateY(18px) scale(.8); transform-origin: right center;
+  transition: opacity .22s, transform .38s cubic-bezier(.3, 1.5, .5, 1); transition-delay: calc(var(--i, 0) * 45ms); }
+:root:root:root:root body.dial-open .fab-dial-menu { pointer-events: auto; }
+:root:root:root:root body.dial-open .fab-dial-item { opacity: 1; transform: none; }
+:root:root:root:root .fdi-l { padding: 9px 14px; border-radius: 13px; font-size: 13.5px; font-weight: 800; white-space: nowrap; color: var(--text);
+  background: color-mix(in srgb, var(--card, #fff) 92%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border: 1px solid color-mix(in srgb, var(--dc) 28%, var(--line, #E2E8F0)); box-shadow: 0 12px 26px -12px rgba(9, 13, 18, .45), inset 0 1px 0 rgba(255, 255, 255, .35);
+  transition: color .2s, border-color .2s, transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+:root:root:root:root .fdi-ico { position: relative; isolation: isolate; width: 50px; height: 50px; flex: 0 0 50px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+  background: radial-gradient(130% 130% at 30% 12%, color-mix(in srgb, var(--dc) 55%, #fff) 0%, color-mix(in srgb, var(--dc) 82%, #000) 75%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .5), inset 0 -6px 12px -2px rgba(0, 0, 0, .28), 0 0 0 3px color-mix(in srgb, var(--card, #fff) 86%, transparent),
+    0 12px 22px -10px color-mix(in srgb, var(--dc) 90%, transparent); transition: transform .3s cubic-bezier(.3, 1.5, .5, 1), box-shadow .25s; }
+:root:root:root:root .fdi-ico::before { content: ""; position: absolute; z-index: 1; inset: 3px 8px auto; height: 44%; border-radius: 50% 50% 46% 46% / 64% 64% 36% 36%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0)); opacity: .5; pointer-events: none; }
+:root:root:root:root .fdi-ico svg { position: relative; z-index: 2; width: 22px; height: 22px; stroke-width: 2.3; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .3)); }
+:root:root:root:root .fab-dial-item:hover .fdi-ico, :root:root:root:root .fab-dial-item:focus-visible .fdi-ico { transform: scale(1.12);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .55), 0 0 0 3px color-mix(in srgb, var(--card, #fff) 86%, transparent), 0 0 0 7px color-mix(in srgb, var(--dc) 22%, transparent), 0 16px 28px -10px var(--dc); }
+:root:root:root:root .fab-dial-item:hover .fdi-l, :root:root:root:root .fab-dial-item:focus-visible .fdi-l { color: var(--dc); border-color: var(--dc); transform: translateX(-3px); }
+:root:root:root:root .fab-dial-item:focus-visible { outline: none; }
+:root:root:root:root .fab-velo { position: fixed; inset: 0; z-index: 440; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(120% 90% at 100% 100%, rgba(6, 12, 18, .62), rgba(6, 12, 18, .28) 60%, rgba(6, 12, 18, .14));
+  -webkit-backdrop-filter: blur(3px) saturate(1.1); backdrop-filter: blur(3px) saturate(1.1); }
+:root:root:root:root body.dial-open .fab-velo { opacity: 1; pointer-events: auto; }
+:root:root:root:root body.menu-open .fab-velo { display: none; }
+:root[data-theme="dark"]:root:root:root .fdi-l { background: rgba(28, 28, 30, .9); color: #F1F5F9; border-color: color-mix(in srgb, var(--dc) 40%, #2F2F30); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):root:root:root .fdi-l { background: rgba(28, 28, 30, .9); color: #F1F5F9; border-color: color-mix(in srgb, var(--dc) 40%, #2F2F30); } }
+@media (max-width: 720px) {
+  :root:root:root:root .fabs { gap: 12px; }
+  :root:root:root:root .fabs .fab { width: 52px; height: 52px; }
+  :root:root:root:root .fabs .fab svg { width: 23px; height: 23px; }
+  :root:root:root:root .fabs .fab .fab-tip { display: none; }
+  :root:root:root:root .fdi-ico { width: 46px; height: 46px; flex-basis: 46px; }
+  :root:root:root:root .fdi-l { font-size: 13px; padding: 8px 12px; }
+}
+@media print { :root:root:root:root .fab-velo { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root:root .fabs .fab, :root:root:root:root .fabs .fab::after, :root:root:root:root .fabs .fab svg, :root:root:root:root .fab-dial-item, :root:root:root:root .fdi-ico { animation: none !important; transition: none !important; }
+}
 /* Fin marca Pet's Table */
 
 /* =====================================================================

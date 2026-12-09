@@ -1637,10 +1637,11 @@ export async function invitarAvisos() {
   });
 }
 
-// ---------- Botón «Regresar» (Pet's Table 09/12/2026, estilo en la sección 31 de marca.css) ----------
-// Botón flotante redondo (como los de .fabs) arriba a la izquierda: vuelve a la vista anterior de la app con history.back(); si la vista se abrió
-// directo (enlace, aviso o recarga sin historia), lleva al Panel. Cada entrada del historial guarda su profundidad
-// (ptN) en history.state, y replaceState la conserva, así que el conteo sigue bien aunque la app reescriba la dirección.
+// ---------- Botón «Regresar» (Pet's Table 09/12/2026, diseño en la sección 31 de marca.css) ----------
+// Botón flotante en la misma columna .fabs, justo arriba de la casita: vuelve a la vista anterior de la app con
+// history.back(); si la vista se abrió directo (enlace, aviso o recarga sin historia), lleva al Panel. Cada entrada del
+// historial guarda su profundidad (ptN) en history.state, y replaceState la conserva, así que el conteo sigue bien
+// aunque la app reescriba la dirección.
 (function regresarFlotante() {
   if (window.__ptRegresar) return; window.__ptRegresar = true;
   const reemplazar = history.replaceState.bind(history);
@@ -1652,13 +1653,10 @@ export async function invitarAvisos() {
   };
   if (prof() === null) reemplazar({ ...(history.state || {}), ptN: actual }, '');
   const enInicio = () => { const r = location.hash.replace(/^#\/?/, '').split('?')[0]; return !r || r === 'panel'; };
-  let caja = null;
+  let btn = null;
   const pintar = () => {
-    if (!caja) return;
-    const ver = actual > 0 || !enInicio();
-    caja.hidden = !ver;
-    const btn = caja.firstElementChild;
-    document.documentElement.classList.toggle('pt-con-regresar', ver);
+    if (!btn) return;
+    btn.hidden = !(actual > 0 || !enInicio());
     btn.setAttribute('aria-label', actual > 0 ? 'Regresar a la vista anterior' : 'Regresar al Panel');
   };
   window.addEventListener('hashchange', () => {
@@ -1669,17 +1667,78 @@ export async function invitarAvisos() {
   window.addEventListener('popstate', () => { const p = prof(); if (p !== null) { actual = p; pintar(); } });
   const montar = () => {
     const fabs = document.querySelector('.fabs');
-    if (!fabs || caja) return;
-    // Segundo grupo .fabs (después del original, para que querySelector('.fabs') de la app siga dando el de siempre)
-    caja = document.createElement('div');
-    caja.className = 'fabs fabs-regresar'; caja.hidden = true;
-    caja.innerHTML = '<button type="button" class="fab fab-regresar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span class="fab-tip">Regresar</span></button>';
-    caja.firstElementChild.addEventListener('click', () => {
-      if (actual > 0) history.back();
-      else navigate('#/panel');
-    });
-    fabs.insertAdjacentElement('afterend', caja);
+    if (!fabs || btn) return;
+    btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'fab fab-regresar'; btn.hidden = true;
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span class="fab-tip">Regresar</span>';
+    btn.addEventListener('click', () => { if (actual > 0) history.back(); else navigate('#/panel'); });
+    const casa = fabs.querySelector(':scope > .fab-home');
+    if (casa) casa.before(btn); else fabs.appendChild(btn);
     pintar();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar); else montar();
 })();
+
+// ---------- Menú de accesos del botón «+» (Pet's Table 09/12/2026, como el de Trazabilidad) ----------
+// montarAccesos(lista) convierte el botón .fab-cita en un menú de accesos directos. Cada acceso es
+// { l: texto, ico: ícono lucide, go: '#/ruta' } o { l, ico, accion: 'data-action de la app' } (lo atiende el manejador
+// de clics de la app, p. ej. abrir el formulario de nuevo registro). Con un solo acceso, el botón lo abre directo; sin
+// accesos, el botón no se muestra. Trazabilidad y Descongelación tienen su propio menú con el mismo marcado.
+const PT_DIAL_COLORES = ['#2563EB', '#7C3AED', '#0D9488', '#D97706', '#DB2777', '#475569'];
+let ptAccesos = [];
+function ptAbrirDial(abrir) {
+  document.body.classList.toggle('dial-open', abrir);
+  document.querySelector('.pt-dial .fab-cita')?.setAttribute('aria-expanded', String(abrir));
+  document.querySelectorAll('.pt-dial .fab-dial-item').forEach((b) => { b.tabIndex = abrir ? 0 : -1; });
+}
+export function montarAccesos(lista) {
+  const fabs = document.querySelector('.fabs');
+  if (!fabs) return;
+  ptAccesos = (lista || []).filter(Boolean);
+  let dial = fabs.querySelector('.pt-dial');
+  if (!dial) {
+    const cita = fabs.querySelector(':scope > .fab-cita');
+    if (!cita) return;
+    dial = document.createElement('div');
+    dial.className = 'fab-dial pt-dial';
+    dial.innerHTML = '<div class="fab-dial-menu" id="pt-dial-menu" role="menu" aria-label="Acceso rápido"></div>';
+    cita.replaceWith(dial);
+    dial.appendChild(cita);
+    cita.dataset.action = 'pt-dial';
+    cita.setAttribute('aria-controls', 'pt-dial-menu');
+    cita.setAttribute('aria-haspopup', 'menu');
+    cita.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span class="fab-tip"></span>';
+    if (!document.querySelector('.fab-velo')) {
+      const velo = document.createElement('div');
+      velo.className = 'fab-velo'; velo.dataset.action = 'pt-dial-cerrar'; velo.setAttribute('aria-hidden', 'true');
+      fabs.before(velo);
+    }
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-action="pt-dial"], [data-action="pt-dial-cerrar"], .pt-dial .fab-dial-item');
+      if (!a) return;
+      if (a.dataset.action === 'pt-dial') {
+        if (ptAccesos.length === 1 && ptAccesos[0].go) { navigate(ptAccesos[0].go); return; }
+        ptAbrirDial(!document.body.classList.contains('dial-open')); return;
+      }
+      ptAbrirDial(false);
+      if (a.dataset.ptGo) navigate(a.dataset.ptGo);
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('dial-open')) ptAbrirDial(false); });
+    window.addEventListener('hashchange', () => ptAbrirDial(false));
+  }
+  const cita = dial.querySelector('.fab-cita');
+  cita.classList.remove('hidden');
+  dial.classList.toggle('hidden', !ptAccesos.length);
+  const uno = ptAccesos.length === 1 ? ptAccesos[0] : null;
+  // Con un solo acceso que es una acción de la app, el botón la dispara directo
+  cita.dataset.action = uno?.accion || 'pt-dial';
+  const tip = uno ? uno.l : 'Acceso rápido';
+  cita.setAttribute('aria-label', tip); cita.querySelector('.fab-tip').textContent = tip;
+  let v = 0;
+  dial.querySelector('.fab-dial-menu').innerHTML = ptAccesos.length > 1 ? ptAccesos.map((x, i) => {
+    const c = x.c || (x.accion ? '#F58020' : PT_DIAL_COLORES[v++ % PT_DIAL_COLORES.length]);
+    const act = x.accion ? ` data-action="${esc(x.accion)}"` : ` data-pt-go="${esc(x.go)}"`;
+    return `<button type="button" class="fab-dial-item" role="menuitem"${act} style="--dc:${c};--i:${ptAccesos.length - 1 - i}" tabindex="-1"><span class="fdi-l">${esc(x.l)}</span><span class="fdi-ico">${icon(x.ico || 'arrow-right')}</span></button>`;
+  }).join('') : '';
+  refreshIcons();
+}
