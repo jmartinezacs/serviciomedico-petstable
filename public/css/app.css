@@ -2757,12 +2757,12 @@ html.pt-navidad {
 :root:root:root:root body.dial-open .fabs .fab-cita .fab-tip { opacity: 0 !important; }
 :root:root:root:root .fabs .fab-buscar { --f1: #B49BFF; --f2: #4C1D95; --fg: #8B5CF6; }
 :root:root:root:root .fabs .fab-buscar:hover svg { transform: rotate(-12deg) scale(1.12); }
-:root:root:root:root .fabs .fab-portal { --f1: #4A4A4C; --f2: #070708; --fg: #F58020;
-  background: url('https://portal-petstable.vercel.app/notif/icono-192.png?v=4') center / 64% no-repeat, radial-gradient(130% 130% at 30% 12%, var(--f1) 0%, var(--f2) 72%); }
-:root:root:root:root .fabs .fab-portal svg { display: none; }
-:root:root:root:root .fabs .fab-portal::before { opacity: .3; }
-:root:root:root:root .fabs .fab-portal:hover { background-size: 72%, auto; }
-:root:root:root:root .fabs .fab-portal { transition: transform .3s cubic-bezier(.3, 1.45, .5, 1), box-shadow .25s, background-size .3s; }
+/* Volver al portal: esfera grafito con aro y halo naranja de marca; su ícono de cuadrícula en naranja claro gira y se
+   vuelve blanco al pasar el cursor */
+:root:root:root:root .fabs .fab-portal { --f1: #5A5A5E; --f2: #0A0A0B; --fg: #F58020; }
+:root:root:root:root .fabs .fab-portal svg { color: #FFB066; transition: transform .45s cubic-bezier(.3, 1.6, .5, 1), color .2s; }
+:root:root:root:root .fabs .fab-portal:hover svg, :root:root:root:root .fabs .fab-portal:focus-visible svg { color: #fff; transform: rotate(90deg) scale(1.1); }
+:root:root:root:root .fabs .fab-portal::after { opacity: .9; }
 :root[data-theme="dark"]:root:root:root .fabs .fab-home { --f1: #56565B; --f2: #0E0E10; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):root:root:root .fabs .fab-home { --f1: #56565B; --f2: #0E0E10; } }
 @keyframes ptFabAro { to { --pt-fab-ang: 360deg; } }
