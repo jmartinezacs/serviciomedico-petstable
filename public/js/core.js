@@ -1636,3 +1636,48 @@ export async function invitarAvisos() {
     onSubmit: puede ? async () => { await avisosActivar(); toast('Notificaciones activadas en este dispositivo.', 'success'); return true; } : null,
   });
 }
+
+// ---------- Botón «Regresar» (Pet's Table 09/12/2026, estilo en la sección 31 de marca.css) ----------
+// Flotante arriba a la izquierda: vuelve a la vista anterior de la app con history.back(); si la vista se abrió
+// directo (enlace, aviso o recarga sin historia), lleva al Panel. Cada entrada del historial guarda su profundidad
+// (ptN) en history.state, y replaceState la conserva, así que el conteo sigue bien aunque la app reescriba la dirección.
+(function regresarFlotante() {
+  if (window.__ptRegresar) return; window.__ptRegresar = true;
+  const reemplazar = history.replaceState.bind(history);
+  const prof = () => (history.state && typeof history.state.ptN === 'number' ? history.state.ptN : null);
+  let actual = prof() ?? 0;
+  history.replaceState = function (s, t, u) {
+    const base = (s && typeof s === 'object') ? s : {};
+    return reemplazar({ ...base, ptN: typeof base.ptN === 'number' ? base.ptN : actual }, t, u);
+  };
+  if (prof() === null) reemplazar({ ...(history.state || {}), ptN: actual }, '');
+  const enInicio = () => { const r = location.hash.replace(/^#\/?/, '').split('?')[0]; return !r || r === 'panel'; };
+  let btn = null;
+  const pintar = () => {
+    if (!btn) return;
+    const ver = actual > 0 || !enInicio();
+    btn.hidden = !ver;
+    document.documentElement.classList.toggle('pt-con-regresar', ver);
+    btn.setAttribute('aria-label', actual > 0 ? 'Regresar a la vista anterior' : 'Regresar al Panel');
+  };
+  window.addEventListener('hashchange', () => {
+    const p = prof();
+    if (p === null) { actual += 1; reemplazar({ ...(history.state || {}), ptN: actual }, ''); } else actual = p;
+    pintar();
+  });
+  window.addEventListener('popstate', () => { const p = prof(); if (p !== null) { actual = p; pintar(); } });
+  const montar = () => {
+    const fabs = document.querySelector('.fabs');
+    if (!fabs || btn) return;
+    btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'pt-regresar'; btn.hidden = true;
+    btn.innerHTML = '<span class="pt-regresar-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></span><span>Regresar</span>';
+    btn.addEventListener('click', () => {
+      if (actual > 0) history.back();
+      else navigate('#/panel');
+    });
+    fabs.insertAdjacentElement('beforebegin', btn);
+    pintar();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar); else montar();
+})();
