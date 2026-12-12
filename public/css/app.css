@@ -2809,6 +2809,57 @@ html.pt-navidad {
 @media (prefers-reduced-motion: reduce) {
   :root:root:root:root .fabs .fab, :root:root:root:root .fabs .fab::after, :root:root:root:root .fabs .fab svg, :root:root:root:root .fab-dial-item, :root:root:root:root .fdi-ico { animation: none !important; transition: none !important; }
 }
+
+/* ---------- 32. Bienvenida elevada y filtros abajo (11/12/2026) ----------
+   Petición del usuario: la tarjeta de bienvenida solo saluda (sin botones) y con un diseño más trabajado; la huella
+   dibujada se retira (Petrus ya saluda). Si el panel tiene filtros (.toolbar dentro de la bienvenida), van en una franja
+   de vidrio a lo ancho, al pie de la tarjeta, repartidos en columnas iguales (dos en celular); Petrus se apoya sobre ella.
+   Los botones que quedaban junto a los filtros se ocultan (las acciones viven en el menú y en el «+» flotante). */
+:root .page-intro:has(.hello) { --bv-pl: clamp(20px, 2.6vw, 34px); --bv-pv: 28px; padding-top: var(--bv-pv); padding-bottom: var(--bv-pv); padding-left: var(--bv-pl); }
+:root .page-intro:has(.hello) .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 10px; border-radius: 999px; font-size: 11px; letter-spacing: .16em;
+  background: color-mix(in srgb, var(--pt-marca, #F58020) 12%, transparent); border: 1px solid color-mix(in srgb, var(--pt-marca, #F58020) 30%, transparent); }
+:root .page-intro:has(.hello) .eyebrow::after { content: ""; order: -1; width: 7px; height: 7px; border-radius: 50%; background: var(--pt-marca, #F58020);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--pt-marca, #F58020) 60%, transparent); animation: ptBvPunto 2.4s ease-out infinite; }
+@keyframes ptBvPunto { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pt-marca, #F58020) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
+:root .page-intro:has(.hello) h1.hello { margin-top: 12px; font-size: clamp(28px, 3.3vw, 42px); }
+:root .page-intro:has(.hello) h1.hello em { font-style: normal; background: linear-gradient(100deg, #F58020 0%, #FF9F45 45%, #2FBCAF 130%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  padding-right: .06em; text-shadow: none; }
+:root .page-intro:has(.hello) > div > p, :root .page-intro:has(.hello) .pi-txt p { margin-top: 6px; font-size: 15px; line-height: 1.5; }
+/* Sin huella dibujada ni botones en la bienvenida */
+:root .hello .hello-ilus, :root .hello .kz-huella, :root .hello .paws, :root .hello .hello-huella { display: none !important; }
+:root .page-intro:has(.hello) .btn, :root .page-intro:has(.hello) .toolbar > a, :root .page-intro:has(.hello) .toolbar > button { display: none !important; }
+:root .page-intro:has(.hello) .toolbar > svg { display: none; }
+/* Franja de filtros al pie */
+:root .page-intro:has(.hello) { flex-wrap: wrap; }
+:root .page-intro:has(.hello) > .toolbar:has(select, input) { flex: 1 0 100%; order: 9; position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  align-items: center; gap: 10px; margin: 22px calc(-1 * var(--bv-pr)) calc(-1 * var(--bv-pv)) calc(-1 * var(--bv-pl)) !important; padding: 14px var(--bv-pl) !important;
+  background: color-mix(in srgb, var(--card, #fff) 62%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+  border-top: 1px solid color-mix(in srgb, var(--pt-marca, #F58020) 22%, var(--line, #E5E7EB)); }
+:root .page-intro:has(.hello) > .toolbar:has(select, input) > * { min-width: 0; width: 100%; margin: 0; }
+:root .page-intro:has(.hello) > .toolbar:has(select, input) select, :root .page-intro:has(.hello) > .toolbar:has(select, input) input:not([type="checkbox"]):not([type="radio"]) {
+  width: 100%; min-width: 0; height: 42px; border-radius: 12px; font-weight: 700; border: 1px solid var(--line, #E5E7EB); box-shadow: none; }
+:root .page-intro:has(.hello) > .toolbar:has(select, input) .date-range { display: flex; align-items: center; gap: 8px; }
+:root .page-intro:has(.hello) > .toolbar:has(select, input) .date-range.hidden { display: none; }
+:root .page-intro:has(.hello) > .toolbar:has(select, input) .sr-only { position: absolute; }
+/* Petrus se apoya sobre la franja */
+:root .page-intro:has(.hello):has(> .toolbar select)::before { bottom: 71px; height: min(calc(94% - 71px), 210px); }
+:root .page-intro:has(.hello):has(> .toolbar select)::after { bottom: 30px; }
+:root[data-theme="dark"] .page-intro:has(.hello) > .toolbar:has(select, input) { background: rgba(10, 10, 11, .55); border-top-color: rgba(255, 255, 255, .08); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .page-intro:has(.hello) > .toolbar:has(select, input) { background: rgba(10, 10, 11, .55); border-top-color: rgba(255, 255, 255, .08); } }
+@media (max-width: 720px) {
+  :root .page-intro:has(.hello) { --bv-pl: 18px; --bv-pv: 20px; }
+  :root .page-intro:has(.hello) h1.hello { font-size: 26px; margin-top: 10px; }
+  :root .page-intro:has(.hello) > div > p, :root .page-intro:has(.hello) .pi-txt p { font-size: 13.5px; }
+  :root .page-intro:has(.hello) .eyebrow { font-size: 10px; letter-spacing: .1em; padding: 4px 10px 4px 8px; line-height: 1.35; }
+  :root .page-intro:has(.hello) > .toolbar:has(select, input) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px !important; padding: 12px var(--bv-pl) !important; }
+  :root .page-intro:has(.hello) > .toolbar:has(select, input) > * { flex: 1 1 165px; width: auto; }
+  :root .page-intro:has(.hello) > .toolbar:has(select, input) > .sr-only { flex: 0 0 0; }
+  :root .page-intro:has(.hello) > .toolbar:has(select, input) select { -webkit-appearance: none; appearance: none; height: 40px; padding-left: 12px; padding-right: 30px; font-size: 13px; font-weight: 650;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F58020' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 15px; background-position: right 10px center; }
+  :root .page-intro:has(.hello) > .toolbar:has(select, input) .date-range { flex-basis: 100%; }
+  :root .page-intro:has(.hello):has(> .toolbar select)::before { bottom: auto; height: 128px; }
+}
+@media (prefers-reduced-motion: reduce) { :root .page-intro:has(.hello) .eyebrow::after { animation: none; } }
 /* Fin marca Pet's Table */
 
 /* =====================================================================
