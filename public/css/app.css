@@ -2860,6 +2860,62 @@ html.pt-navidad {
   :root .page-intro:has(.hello):has(> .toolbar select)::before { bottom: auto; height: 128px; }
 }
 @media (prefers-reduced-motion: reduce) { :root .page-intro:has(.hello) .eyebrow::after { animation: none; } }
+
+/* ---------- 33. Bienvenida profesional (11/12/2026) ----------
+   Petición del usuario: elevar el diseño del saludo. Se retira lo que lo recargaba (huellas de fondo, retícula,
+   esquineros, aurora y filo de luz que recorre el borde) y queda una composición limpia: superficie con poca textura,
+   foco de luz circular con aro detrás de Petrus, tipografía de titular con una línea de acento naranja–turquesa y
+   etiqueta discreta con punto de marca. Manda sobre las secciones 17, 20, 21 y 32. */
+:root:root .page-intro:has(.hello) {
+  --bv-sx: calc(100% - var(--bv-pr) * .5); --bv-sy: 56%; --bv-r: 120px; --bv-c1: color-mix(in srgb, var(--pt-marca, #F58020) 38%, transparent); --bv-c2: color-mix(in srgb, var(--pt-turquesa, #2FBCAF) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text, #0F172A) 8%, transparent); border-radius: 28px;
+  background:
+    radial-gradient(circle at var(--bv-sx) var(--bv-sy), transparent 0 calc(var(--bv-r) - 1px), color-mix(in srgb, var(--pt-marca, #F58020) 40%, transparent) var(--bv-r), transparent calc(var(--bv-r) + 1.5px)),
+    radial-gradient(circle at var(--bv-sx) var(--bv-sy), var(--bv-c1) 0, transparent calc(var(--bv-r) * 1.5)),
+    radial-gradient(70% 140% at 100% 100%, color-mix(in srgb, #FFB066 30%, transparent), transparent 62%),
+    radial-gradient(90% 120% at 0% 100%, var(--bv-c2), transparent 60%),
+    linear-gradient(180deg, #FFFFFF 0%, #FBF8F5 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 1px 2px rgba(15, 23, 42, .06), 0 12px 32px -18px rgba(15, 23, 42, .22), 0 36px 70px -50px color-mix(in srgb, var(--pt-marca, #F58020) 70%, transparent); }
+:root[data-theme="dark"]:root .page-intro:has(.hello) { --bv-c1: color-mix(in srgb, var(--pt-marca, #F58020) 30%, transparent); --bv-c2: color-mix(in srgb, var(--pt-turquesa, #2FBCAF) 12%, transparent);
+  border-color: rgba(255, 255, 255, .08);
+  background:
+    radial-gradient(circle at var(--bv-sx) var(--bv-sy), transparent 0 calc(var(--bv-r) - 1px), color-mix(in srgb, var(--pt-marca, #F58020) 30%, transparent) var(--bv-r), transparent calc(var(--bv-r) + 1.5px)),
+    radial-gradient(circle at var(--bv-sx) var(--bv-sy), var(--bv-c1) 0, transparent calc(var(--bv-r) * 1.5)),
+    radial-gradient(70% 140% at 100% 100%, color-mix(in srgb, var(--pt-marca, #F58020) 16%, transparent), transparent 62%),
+    radial-gradient(90% 120% at 0% 100%, var(--bv-c2), transparent 60%),
+    linear-gradient(180deg, #19191C 0%, #101012 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 24px 60px -30px rgba(0, 0, 0, .8); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):root .page-intro:has(.hello) { --bv-c1: color-mix(in srgb, var(--pt-marca, #F58020) 30%, transparent); --bv-c2: color-mix(in srgb, var(--pt-turquesa, #2FBCAF) 12%, transparent);
+  border-color: rgba(255, 255, 255, .08);
+  background:
+    radial-gradient(circle at var(--bv-sx) var(--bv-sy), transparent 0 calc(var(--bv-r) - 1px), color-mix(in srgb, var(--pt-marca, #F58020) 30%, transparent) var(--bv-r), transparent calc(var(--bv-r) + 1.5px)),
+    radial-gradient(circle at var(--bv-sx) var(--bv-sy), var(--bv-c1) 0, transparent calc(var(--bv-r) * 1.5)),
+    radial-gradient(70% 140% at 100% 100%, color-mix(in srgb, var(--pt-marca, #F58020) 16%, transparent), transparent 62%),
+    radial-gradient(90% 120% at 0% 100%, var(--bv-c2), transparent 60%),
+    linear-gradient(180deg, #19191C 0%, #101012 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 24px 60px -30px rgba(0, 0, 0, .8); } }
+:root:root .page-intro:has(.hello) > :first-child::before, :root:root .page-intro:has(.hello) > :first-child::after { content: none; display: none; }
+:root:root .page-intro:has(.hello)::after { display: none; }
+:root:root .page-intro:has(.hello)::before { filter: drop-shadow(0 18px 20px rgba(15, 23, 42, .28)); }
+/* Tipografía */
+:root:root .page-intro:has(.hello) .eyebrow { padding: 0; background: none; border: 0; border-radius: 0; font-size: 11.5px; font-weight: 800; letter-spacing: .18em;
+  color: color-mix(in srgb, var(--pt-marca, #F58020) 88%, var(--text, #0F172A)); }
+:root:root .page-intro:has(.hello) h1.hello { position: relative; margin: 10px 0 0; padding-bottom: 18px; font-size: clamp(30px, 3.4vw, 44px); font-weight: 850; letter-spacing: -.04em; line-height: 1.05;
+  color: var(--text, #0F172A); text-shadow: none; }
+:root:root .page-intro:has(.hello) h1.hello::after { content: ""; position: absolute; left: 0; bottom: 0; width: 56px; height: 4px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--pt-marca, #F58020), var(--pt-turquesa, #2FBCAF)); animation: ptBvLinea .8s .25s cubic-bezier(.2, .9, .3, 1) backwards; transform-origin: left; }
+@keyframes ptBvLinea { from { transform: scaleX(0); opacity: 0; } }
+:root:root .page-intro:has(.hello) > div > p, :root:root .page-intro:has(.hello) .pi-txt p { margin-top: 14px; max-width: 46ch; font-size: 15.5px; line-height: 1.55; color: var(--muted, #64748B); }
+:root:root .page-intro:has(.hello) > .toolbar:has(select, input) { border-top-color: color-mix(in srgb, var(--text, #0F172A) 8%, transparent); background: color-mix(in srgb, var(--card, #fff) 70%, transparent); }
+:root[data-theme="dark"]:root .page-intro:has(.hello) > .toolbar:has(select, input) { border-top-color: rgba(255, 255, 255, .07); background: rgba(8, 8, 9, .45); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):root .page-intro:has(.hello) > .toolbar:has(select, input) { border-top-color: rgba(255, 255, 255, .07); background: rgba(8, 8, 9, .45); } }
+@media (max-width: 720px) {
+  :root:root .page-intro:has(.hello) { --bv-sx: calc(100% - 62px); --bv-sy: 78px; --bv-r: 62px; border-radius: 22px; }
+  :root:root .page-intro:has(.hello) h1.hello { font-size: 27px; padding-bottom: 14px; }
+  :root:root .page-intro:has(.hello) h1.hello::after { width: 44px; height: 3px; }
+  :root:root .page-intro:has(.hello) > div > p, :root:root .page-intro:has(.hello) .pi-txt p { margin-top: 10px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { :root:root .page-intro:has(.hello) h1.hello::after { animation: none; } }
 /* Fin marca Pet's Table */
 
 /* =====================================================================
